@@ -1,0 +1,42 @@
+<app-modal
+  [isOpen]="isOpen()"
+  [title]="title()"
+  size="sm"
+  (close)="onCancel()"
+>
+  <div class="confirmation-content">
+    <div class="confirmation-icon">
+      @if (variant() === 'danger') {
+        <span class="icon danger">⚠️</span>
+      } @else if (variant() === 'warning') {
+        <span class="icon warning">⚠️</span>
+      } @else {
+        <span class="icon primary">❓</span>
+      }
+    </div>
+    
+    <div class="confirmation-message">
+      <p>{{ message() }}</p>
+    </div>
+  </div>
+
+  <div class="confirmation-actions">
+    <app-button 
+      type="button" 
+      variant="outline" 
+      (click)="onCancel()"
+      [disabled]="isLoading()"
+    >
+      {{ cancelText() }}
+    </app-button>
+    <app-button
+      type="button"
+      [variant]="variant()"
+      (click)="onConfirm()"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
+    >
+      {{ confirmText() }}
+    </app-button>
+  </div>
+</app-modal>

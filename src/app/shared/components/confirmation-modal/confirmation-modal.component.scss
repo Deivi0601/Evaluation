@@ -1,0 +1,51 @@
+@use '../../../../styles/variables' as *;
+
+.confirmation-content {
+  text-align: center;
+  padding: $spacing-lg 0;
+}
+
+.confirmation-icon {
+  margin-bottom: $spacing-lg;
+  
+  .icon {
+    font-size: 3rem;
+    display: inline-block;
+    
+    &.danger {
+      filter: hue-rotate(0deg);
+    }
+    
+    &.warning {
+      filter: hue-rotate(30deg);
+    }
+    
+    &.primary {
+      filter: hue-rotate(200deg);
+    }
+  }
+}
+
+.confirmation-message {
+  margin-bottom: $spacing-lg;
+  
+  p {
+    margin: 0;
+    font-size: $font-size-base;
+    color: $text-primary;
+    line-height: 1.5;
+  }
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-sm;
+  padding-top: $spacing-lg;
+  border-top: 1px solid $border-color;
+  
+  @media (max-width: 480px) {
+    flex-direction: column-reverse;
+    gap: $spacing-xs;
+  }
+}

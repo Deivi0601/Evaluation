@@ -1,0 +1,444 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as m;
+@use 'sass:color';
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.catalog-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: $spacing-xxl $spacing-lg;
+}
+
+// Header Section - Modern ecommerce style
+.catalog-header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 4rem;
+  padding: 2rem 0;
+
+  .header-actions {
+    position: absolute;
+    top: 1rem;
+    right: 0;
+    z-index: 10;
+  }
+
+  .header-content {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .catalog-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: $text-primary;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, $primary-color 0%, $success-color 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .catalog-subtitle {
+    font-size: 1.25rem;
+    color: $text-secondary;
+    margin: 0;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+}
+
+// Filters Section - Modern glass morphism style
+.filters-section {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.filters-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+// Search Input
+.search-container {
+  flex: 1;
+  max-width: 450px;
+
+  @media (min-width: 768px) {
+    margin-right: 2rem;
+  }
+}
+
+// Category Filter - Pill style buttons
+.category-filter {
+  display: flex;
+  align-items: center;
+  .category-scroll {
+    overflow-x: auto;
+    padding: $spacing-xs 0;
+    
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: $background-secondary;
+      border-radius: $border-radius-base;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: $primary-color;
+      border-radius: $border-radius-base;
+    }
+  }
+
+  .category-buttons {
+    display: flex;
+    gap: $spacing-sm;
+    min-width: max-content;
+    padding: 0 $spacing-xs;
+
+    app-button {
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+
+      &.active {
+        background: $primary-color !important;
+        color: white !important;
+        border-color: $primary-color !important;
+      }
+    }
+  }
+}
+
+// Products Grid - Modern ecommerce layout
+.products-section {
+  margin-bottom: 4rem;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  justify-content: center;
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+// Product Card - Modern elevated design
+.product-card {
+  background: $white;
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  transition: $transition-base;
+  box-shadow: $box-shadow-base;
+  border: 1px solid $border-color;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $box-shadow-lg;
+    
+    .product-image {
+      transform: scale(1.05);
+    }
+    
+    .product-category-badge {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+.product-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: linear-gradient(135deg, $background-light 0%, $background-secondary 100%);
+  border-radius: $border-radius-lg $border-radius-lg 0 0;
+  
+  @media (max-width: 768px) {
+    aspect-ratio: 4/3;
+  }
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.product-category-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba($primary-color, 0.3);
+  transition: transform 0.3s ease;
+}
+
+// Product info section
+.product-info {
+  padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  
+  .product-category {
+    display: inline-block;
+    margin-bottom: $spacing-xs;
+    font-size: $font-size-xs;
+    color: $primary-color;
+    font-weight: $font-weight-medium;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .product-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    margin: 0 0 $spacing-xs;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  
+  .product-description {
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    margin-bottom: $spacing-md;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    line-clamp: 3;
+    overflow: hidden;
+    flex-grow: 1;
+  }
+  
+  .product-price {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin: $spacing-sm 0;
+    
+    .original-price {
+      text-decoration: line-through;
+      color: $text-secondary;
+      font-size: $font-size-base;
+      margin-right: $spacing-xs;
+    }
+    
+    .discount-badge {
+      display: inline-block;
+      background: $warn-color;
+      color: $white;
+      font-size: $font-size-xs;
+      font-weight: $font-weight-semibold;
+      padding: 0.15rem $spacing-xs;
+      border-radius: $border-radius-sm;
+      margin-left: $spacing-xs;
+      vertical-align: middle;
+    }
+  }
+
+  .product-name {
+    font-size: $font-size-lg;
+    font-weight: 700;
+    color: $text-primary;
+    margin-bottom: $spacing-sm;
+    line-height: 1.3;
+  }
+
+  .product-description {
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    line-height: 1.5;
+    margin-bottom: $spacing-md;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  &.out-of-stock {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+  }
+}
+
+// No Products State - Modern empty state
+.no-products {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  padding: 3rem;
+}
+
+.no-products-content {
+  text-align: center;
+  max-width: 500px;
+  padding: 2rem;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.no-products-icon {
+  width: 80px;
+  height: 80px;
+  color: $text-tertiary;
+  margin-bottom: 1.5rem;
+  opacity: 0.6;
+}
+
+.no-products-content h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0 0 0.75rem 0;
+}
+
+.no-products-content p {
+  font-size: 1rem;
+  color: $text-secondary;
+  margin: 0;
+  line-height: 1.6;
+}
+
+// Results Info - Modern stats
+.results-info {
+  text-align: center;
+  padding: 2rem 0;
+  margin-top: 2rem;
+}
+
+.results-count {
+  font-size: 0.875rem;
+  color: $text-secondary;
+  margin: 0;
+  padding: 1rem 2rem;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+// Responsive Design - Mobile first approach
+@media (max-width: 767px) {
+  .catalog-container {
+    padding: 2rem 1rem;
+  }
+
+  .catalog-header {
+    margin-bottom: 2rem;
+    padding: 1rem 0;
+
+    .catalog-title {
+      font-size: 2.5rem;
+    }
+  }
+
+  .filters-section {
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .search-container {
+    max-width: none;
+  }
+
+  .category-buttons {
+    justify-content: center;
+  }
+
+  .product-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .product-price {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .catalog-container {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .catalog-header .catalog-title {
+    font-size: 2rem;
+  }
+
+  .product-image-container {
+    height: 240px;
+  }
+
+  .product-info {
+    padding: 1.25rem;
+  }
+
+  .filters-section {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+
+  .no-products-content {
+    padding: 1.5rem;
+    margin: 0 1rem;
+  }
+}

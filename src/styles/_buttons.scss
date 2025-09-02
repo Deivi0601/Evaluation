@@ -1,0 +1,78 @@
+// ==============================================
+// Global Styles: Buttons
+// ==============================================
+
+@use 'variables' as v;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: v.$spacing-md v.$spacing-xl;
+  font-family: v.$font-family-base;
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-medium;
+  border-radius: v.$border-radius-base;
+  border: v.$border-width solid transparent;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: v.$transition-base;
+  user-select: none;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: v.$box-shadow-lg;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: v.$box-shadow-base;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// Primary Button
+.btn-primary {
+  background-color: v.$primary-color;
+  color: v.$white;
+
+  &:hover:not(:disabled) {
+    background-color: v.$primary-color-dark;
+  }
+
+  &:disabled {
+    background-color: v.$primary-color-light;
+  }
+}
+
+// Secondary Button
+.btn-secondary {
+  background-color: v.$white;
+  color: v.$primary-color;
+  border-color: v.$border-color;
+
+  &:hover:not(:disabled) {
+    background-color: v.$background-light;
+    border-color: v.$primary-color;
+  }
+}
+
+// Loading Spinner for Buttons
+.loading-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid rgba(v.$white, 0.3);
+  border-radius: 50%;
+  border-top-color: v.$white;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

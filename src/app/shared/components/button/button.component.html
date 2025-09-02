@@ -1,0 +1,9 @@
+<button
+  [type]="type()"
+  [disabled]="disabled() || loading()"
+  [class]="buttonClasses()"
+  (click)="handleClick($event)"
+>
+  <span class="loading-spinner" *ngIf="loading()"></span>
+  <ng-content></ng-content>
+</button>

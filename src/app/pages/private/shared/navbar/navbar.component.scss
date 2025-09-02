@@ -1,0 +1,95 @@
+@use '../../../../../styles/variables' as *;
+
+.admin-navbar {
+  background: $white;
+  border-bottom: 1px solid $border-color;
+  box-shadow: $box-shadow-base;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 $spacing-lg;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+
+  @media (max-width: 768px) {
+    padding: 0 $spacing-md;
+    height: 56px;
+  }
+}
+
+.navbar-brand {
+  h2 {
+    margin: 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $primary-color;
+    
+    @media (max-width: 768px) {
+      font-size: $font-size-lg;
+    }
+  }
+}
+
+.navbar-nav {
+  display: flex;
+  gap: $spacing-lg;
+  
+  @media (max-width: 768px) {
+    gap: $spacing-md;
+  }
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $border-radius-base;
+  text-decoration: none;
+  color: $text-secondary;
+  font-weight: $font-weight-medium;
+  transition: $transition-base;
+  
+  &:hover {
+    background: rgba($primary-color, 0.1);
+    color: $primary-color;
+  }
+  
+  &.active {
+    background: $primary-color;
+    color: $white;
+    
+    .nav-icon {
+      filter: brightness(0) invert(1);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    padding: $spacing-xs $spacing-sm;
+    font-size: $font-size-sm;
+    
+    .nav-icon {
+      display: none;
+    }
+  }
+}
+
+.nav-icon {
+  font-size: 1.2em;
+}
+
+.navbar-actions {
+  display: flex;
+  gap: $spacing-sm;
+  
+  @media (max-width: 768px) {
+    gap: $spacing-xs;
+  }
+}

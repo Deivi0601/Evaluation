@@ -1,0 +1,77 @@
+// ==============================================
+// Global Styles: Forms
+// ==============================================
+
+@use 'variables' as v;
+@use 'sass:color';
+
+.form-group {
+  margin-bottom: v.$spacing-lg;
+  position: relative;
+
+  label {
+    display: block;
+    margin-bottom: v.$spacing-sm;
+    font-weight: v.$font-weight-medium;
+    color: v.$text-primary;
+    font-size: v.$font-size-sm;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  input[type='number'],
+  textarea,
+  select {
+    width: 100%;
+    padding: v.$spacing-md v.$spacing-lg;
+    font-size: v.$font-size-base;
+    font-family: v.$font-family-base;
+    color: v.$text-primary;
+    background-color: v.$white;
+    border: v.$border-width solid v.$border-color;
+    border-radius: v.$border-radius-base;
+    transition: v.$transition-base;
+
+    &::placeholder {
+      color: v.$text-disabled;
+      opacity: 1; // Override Firefox's lower default opacity
+    }
+
+    &:focus {
+      outline: none;
+      border-color: v.$primary-color;
+      box-shadow: 0 0 0 3px rgba(v.$primary-color, 0.2);
+    }
+
+    &.invalid {
+      border-color: v.$warn-color;
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(v.$warn-color, 0.2);
+      }
+    }
+
+    &:disabled {
+      background-color: v.$background-light;
+      cursor: not-allowed;
+    }
+  }
+
+  .error-message {
+    color: v.$warn-color;
+    font-size: v.$font-size-sm;
+    font-weight: v.$font-weight-medium;
+    margin-top: v.$spacing-sm;
+    display: block;
+  }
+}
+
+// This can remain separate as it's a global modifier, not tied to a form-group
+.error-message.global-error {
+  text-align: center;
+  padding: v.$spacing-md;
+  background-color: color.adjust(v.$warn-color, $lightness: 35%);
+  border-radius: v.$border-radius-base;
+  margin-bottom: v.$spacing-lg;
+}

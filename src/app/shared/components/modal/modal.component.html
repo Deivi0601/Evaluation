@@ -1,0 +1,32 @@
+@if (isOpen()) {
+  <div class="modal-overlay" (click)="onOverlayClick()">
+    <div class="modal-content" [class]="sizeClass()" (click)="$event.stopPropagation()">
+      @if (title() || showCloseButton()) {
+        <div class="modal-header">
+          @if (title()) {
+            <h2 class="modal-title">{{ title() }}</h2>
+          }
+          @if (showCloseButton()) {
+            <button 
+              class="close-button" 
+              (click)="onClose()"
+              type="button"
+            >
+              ×
+            </button>
+          }
+        </div>
+      }
+      
+      <div class="modal-body">
+        <ng-content></ng-content>
+      </div>
+      
+      @if (showFooter()) {
+        <div class="modal-footer">
+          <ng-content select="[slot=footer]"></ng-content>
+        </div>
+      }
+    </div>
+  </div>
+}

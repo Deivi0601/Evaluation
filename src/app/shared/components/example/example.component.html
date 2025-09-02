@@ -1,0 +1,115 @@
+<div class="example-container">
+  <h2>Componentes Reutilizables - Ejemplos</h2>
+  
+  <!-- Button Examples -->
+  <section class="section">
+    <h3>Button Component</h3>
+    
+    <div class="button-grid">
+      <h4>Variantes de Color</h4>
+      <div class="button-row">
+        <app-button variant="primary">Primary</app-button>
+        <app-button variant="secondary">Secondary</app-button>
+        <app-button variant="success">Success</app-button>
+        <app-button variant="warning">Warning</app-button>
+        <app-button variant="danger">Danger</app-button>
+        <app-button variant="outline">Outline</app-button>
+      </div>
+      
+      <h4>Tamaños</h4>
+      <div class="button-row">
+        <app-button size="xs">XS</app-button>
+        <app-button size="sm">SM</app-button>
+        <app-button size="md">MD</app-button>
+        <app-button size="lg">LG</app-button>
+        <app-button size="xl">XL</app-button>
+      </div>
+      
+      <h4>Estados</h4>
+      <div class="button-row">
+        <app-button [loading]="isLoading()">
+          {{ isLoading() ? 'Loading...' : 'Toggle Loading' }}
+        </app-button>
+        <app-button [disabled]="true">Disabled</app-button>
+        <app-button [fullWidth]="true">Full Width</app-button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Input Examples -->
+  <section class="section">
+    <h3>Input Component</h3>
+    
+    <form [formGroup]="exampleForm" class="form-examples">
+      <!-- Basic Input -->
+      <app-input formControlName="name" placeholder="Enter your name">
+        <label label>Full Name</label>
+      </app-input>
+
+      <!-- Email Input -->
+      <app-input formControlName="email" type="email" [required]="true">
+        <label label>Email Address</label>
+        <span prefix>📧</span>
+        <span error>Please enter a valid email address</span>
+      </app-input>
+
+      <!-- Password Input -->
+      <app-input formControlName="password" type="password" [required]="true">
+        <label label>Password</label>
+        <span error>Password must be at least 8 characters with uppercase, lowercase and number</span>
+      </app-input>
+
+      <!-- Number Input with prefix/suffix -->
+      <app-input formControlName="price" type="number" [min]="0" [max]="9999">
+        <label label>Price</label>
+        <span prefix>$</span>
+        <span suffix>.00</span>
+      </app-input>
+
+      <!-- Input with helper text -->
+      <app-input 
+        formControlName="website" 
+        type="url" 
+        helperText="Enter your website URL (optional)">
+        <label label>Website</label>
+        <span prefix>https://</span>
+      </app-input>
+
+      <!-- Different sizes -->
+      <div class="size-examples">
+        <app-input size="sm" placeholder="Small input">
+          <label label>Small Size</label>
+        </app-input>
+        
+        <app-input size="md" placeholder="Medium input">
+          <label label>Medium Size</label>
+        </app-input>
+        
+        <app-input size="lg" placeholder="Large input">
+          <label label>Large Size</label>
+        </app-input>
+      </div>
+
+      <!-- Submit Button -->
+      <app-button 
+        type="submit" 
+        variant="primary" 
+        size="lg" 
+        [fullWidth]="true"
+        [disabled]="exampleForm.invalid"
+        (click)="onSubmit()">
+        Submit Form
+      </app-button>
+    </form>
+  </section>
+
+  <!-- Form Status -->
+  <section class="section">
+    <h3>Form Status</h3>
+    <div class="form-status">
+      <p><strong>Form Valid:</strong> {{ exampleForm.valid }}</p>
+      <p><strong>Form Value:</strong></p>
+      <pre>{{ exampleForm.value | json }}</pre>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,405 @@
+// ==============================================
+// Mixins and Functions Library
+// ==============================================
+
+@use 'variables' as v;
+@use 'sass:color';
+
+// ==============================================
+// FUNCTIONS
+// ==============================================
+
+// Function to create rgba colors with opacity
+@function rgba-color($color, $opacity: 1) {
+  @return rgba($color, $opacity);
+}
+
+// Function to darken colors
+@function darken-color($color, $amount: 10%) {
+  @return color.adjust($color, $lightness: -$amount);
+}
+
+// Function to lighten colors
+@function lighten-color($color, $amount: 10%) {
+  @return color.adjust($color, $lightness: $amount);
+}
+
+// Function to get spacing value
+@function spacing($multiplier: 1) {
+  @return v.$spacing-unit * $multiplier;
+}
+
+// ==============================================
+// BUTTON MIXINS
+// ==============================================
+
+// Base button styles
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: v.$font-family-base;
+  font-weight: v.$font-weight-medium;
+  border-radius: v.$border-radius-base;
+  border: v.$border-width solid transparent;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: v.$transition-base;
+  user-select: none;
+  position: relative;
+  gap: v.$spacing-sm;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: v.$box-shadow-lg;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: v.$box-shadow-base;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(v.$primary-color, 0.2);
+  }
+}
+
+// Button size mixin
+@mixin btn-size($size: 'md') {
+  @if $size == 'xs' {
+    padding: v.$spacing-xs v.$spacing-sm;
+    font-size: v.$font-size-xs;
+    min-height: 24px;
+  } @else if $size == 'sm' {
+    padding: v.$spacing-sm v.$spacing-md;
+    font-size: v.$font-size-sm;
+    min-height: 32px;
+  } @else if $size == 'md' {
+    padding: v.$spacing-md v.$spacing-lg;
+    font-size: v.$font-size-base;
+    min-height: 40px;
+  } @else if $size == 'lg' {
+    padding: v.$spacing-lg v.$spacing-xl;
+    font-size: v.$font-size-lg;
+    min-height: 48px;
+  } @else if $size == 'xl' {
+    padding: v.$spacing-xl calc(v.$spacing-xl * 1.5);
+    font-size: v.$font-size-lg;
+    min-height: 56px;
+  }
+}
+
+// Button variant mixin
+@mixin btn-variant($bg-color, $text-color: v.$white, $border-color: transparent, $hover-bg: null, $focus-color: null) {
+  background-color: $bg-color;
+  color: $text-color;
+  border-color: $border-color;
+
+  $hover-bg-final: if($hover-bg, $hover-bg, darken-color($bg-color, 10%));
+  $focus-color-final: if($focus-color, $focus-color, $bg-color);
+
+  &:hover:not(:disabled) {
+    background-color: $hover-bg-final;
+    @if $border-color != transparent {
+      border-color: $focus-color-final;
+    }
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 3px rgba($focus-color-final, 0.2);
+  }
+}
+
+// Loading spinner mixin
+@mixin btn-loading-spinner($border-color: v.$white, $border-top-color: v.$white) {
+  .loading-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba($border-color, 0.3);
+    border-radius: 50%;
+    border-top-color: $border-top-color;
+    animation: spin 1s linear infinite;
+  }
+}
+
+// ==============================================
+// INPUT MIXINS
+// ==============================================
+
+// Base input styles
+@mixin input-base {
+  width: 100%;
+  font-family: v.$font-family-base;
+  color: v.$text-primary;
+  background-color: v.$white;
+  border: v.$border-width solid v.$border-color;
+  border-radius: v.$border-radius-base;
+  transition: v.$transition-base;
+
+  &::placeholder {
+    color: v.$text-disabled;
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: v.$primary-color;
+    box-shadow: 0 0 0 3px rgba(v.$primary-color, 0.1);
+  }
+
+  &:disabled {
+    background-color: v.$background-light;
+    cursor: not-allowed;
+  }
+}
+
+// Input size mixin
+@mixin input-size($size: 'md') {
+  @if $size == 'sm' {
+    padding: v.$spacing-xs v.$spacing-md;
+    font-size: v.$font-size-sm;
+    min-height: 36px;
+  } @else if $size == 'md' {
+    padding: v.$spacing-sm v.$spacing-md;
+    font-size: v.$font-size-base;
+    min-height: 44px;
+  } @else if $size == 'lg' {
+    padding: v.$spacing-md v.$spacing-lg;
+    font-size: v.$font-size-lg;
+    min-height: 52px;
+  }
+}
+
+// Input prefix/suffix size mixin
+@mixin input-affix-size($size: 'md') {
+  @if $size == 'sm' {
+    padding: v.$spacing-sm;
+    font-size: v.$font-size-sm;
+    
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  } @else if $size == 'md' {
+    padding: v.$spacing-md;
+    font-size: v.$font-size-base;
+    
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  } @else if $size == 'lg' {
+    padding: v.$spacing-lg;
+    font-size: v.$font-size-lg;
+    
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+}
+
+// Input state mixin
+@mixin input-state($state: 'default') {
+  @if $state == 'invalid' {
+    border-color: v.$warn-color;
+    
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(v.$warn-color, 0.1);
+    }
+  } @else if $state == 'success' {
+    border-color: v.$success-color;
+    
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(v.$success-color, 0.1);
+    }
+  }
+}
+
+// ==============================================
+// LAYOUT MIXINS
+// ==============================================
+
+// Flexbox center mixin
+@mixin flex-center($direction: row) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: $direction;
+}
+
+// Flexbox between mixin
+@mixin flex-between($direction: row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: $direction;
+}
+
+// Card mixin
+@mixin card($padding: v.$spacing-lg, $shadow: v.$box-shadow-base) {
+  background-color: v.$white;
+  border-radius: v.$border-radius-base;
+  padding: $padding;
+  box-shadow: $shadow;
+  border: v.$border-width solid v.$border-color;
+}
+
+// ==============================================
+// TYPOGRAPHY MIXINS
+// ==============================================
+
+// Heading mixins
+@mixin heading($size: 'h2', $weight: v.$font-weight-bold, $color: v.$text-primary) {
+  font-family: v.$font-family-base;
+  font-weight: $weight;
+  color: $color;
+  margin: 0;
+  line-height: 1.2;
+
+  @if $size == 'h1' {
+    font-size: 2.5rem;
+  } @else if $size == 'h2' {
+    font-size: 2rem;
+  } @else if $size == 'h3' {
+    font-size: 1.75rem;
+  } @else if $size == 'h4' {
+    font-size: 1.5rem;
+  } @else if $size == 'h5' {
+    font-size: 1.25rem;
+  } @else if $size == 'h6' {
+    font-size: 1rem;
+  }
+}
+
+// Specific heading size mixins
+@mixin heading-xl {
+  @include heading('h1');
+}
+
+@mixin heading-lg {
+  @include heading('h2');
+}
+
+@mixin heading-md {
+  @include heading('h3');
+}
+
+@mixin heading-sm {
+  @include heading('h4');
+}
+
+@mixin heading-xs {
+  @include heading('h5');
+}
+
+// Body text mixins
+@mixin body-xl {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+@mixin body-lg {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+@mixin body-base {
+  font-size: v.$font-size-base;
+  line-height: 1.5;
+}
+
+@mixin body-sm {
+  font-size: v.$font-size-sm;
+  line-height: 1.5;
+}
+
+@mixin body-xs {
+  font-size: v.$font-size-xs;
+  line-height: 1.4;
+}
+
+// Text gradient mixin
+@mixin text-gradient($color1, $color2, $direction: 45deg) {
+  background: linear-gradient($direction, $color1, $color2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+// ==============================================
+// ANIMATION MIXINS
+// ==============================================
+
+// Fade in animation
+@mixin fade-in($duration: 0.3s, $delay: 0s) {
+  opacity: 0;
+  animation: fadeIn $duration ease-in-out $delay forwards;
+}
+
+// Slide up animation
+@mixin slide-up($duration: 0.3s, $delay: 0s, $distance: 20px) {
+  transform: translateY($distance);
+  opacity: 0;
+  animation: slideUp $duration ease-out $delay forwards;
+}
+
+// ==============================================
+// RESPONSIVE MIXINS
+// ==============================================
+
+// Media query mixins
+@mixin mobile {
+  @media (max-width: 767px) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 768px) and (max-width: 1023px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin large-desktop {
+  @media (min-width: 1440px) {
+    @content;
+  }
+}
+
+// ==============================================
+// KEYFRAMES
+// ==============================================
+
+@keyframes spin {
+  to { 
+    transform: rotate(360deg); 
+  }
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

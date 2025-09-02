@@ -1,0 +1,304 @@
+<app-navbar></app-navbar>
+
+<div class="categories-container">
+  <div class="categories-header">
+    <div class="header-content">
+      <h1>Gestión de Categorías</h1>
+      <p>Organiza y administra las categorías de productos</p>
+    </div>
+
+    <div class="header-actions">
+      <app-button variant="primary" size="md" (click)="addCategory()">
+        + Agregar Categoría
+      </app-button>
+    </div>
+  </div>
+
+  <div class="categories-filters">
+    <div class="search-container">
+      <app-input
+        type="text"
+        placeholder="Buscar categorías por nombre o descripción..."
+        (input)="onSearch($event)"
+      >
+        <span prefix>🔍</span>
+      </app-input>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+  <div class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Cargando categorías...</p>
+  </div>
+  } @else {
+  <div class="categories-content">
+    <div class="categories-stats">
+      <div class="stat-card">
+        <span class="stat-number">{{ categories().length }}</span>
+        <span class="stat-label">Total Categorías</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ getActiveCategories() }}</span>
+        <span class="stat-label">Activas</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ totalCount() }}</span>
+        <span class="stat-label">Total Registros</span>
+      </div>
+    </div>
+
+    @if (categories().length > 0) {
+    <div class="categories-grid">
+      @for (category of categories(); track category.id) {
+      <div class="category-card" [class.inactive]="!category.isActive">
+        <div class="category-header">
+          <div class="category-info">
+            <h3 class="category-name">{{ category.name }}</h3>
+          </div>
+          <div class="category-status">
+            <span
+              class="status-badge"
+              [class.active]="category.isActive"
+              [class.inactive]="!category.isActive"
+            >
+              {{ category.isActive ? "Activa" : "Inactiva" }}
+            </span>
+          </div>
+        </div>
+
+        <div class="category-stats">
+          <div class="stat-item">
+            <span class="stat-icon">📅</span>
+            <span class="stat-text">{{
+              category.createdAt | date : "dd/MM/yyyy"
+            }}</span>
+          </div>
+          @if (category.categoryId) {
+          <div class="stat-item">
+            <span class="stat-icon">🔗</span>
+            <span class="stat-text">ID: {{ category.categoryId }}</span>
+          </div>
+          }
+        </div>
+
+        <div class="category-actions">
+          <app-button
+            variant="outline"
+            size="sm"
+            (click)="editCategory(category)"
+          >
+            Editar
+          </app-button>
+          <app-button
+            [variant]="category.isActive ? 'warning' : 'success'"
+            size="sm"
+            (click)="toggleCategoryStatus(category)"
+          >
+            {{ category.isActive ? "Desactivar" : "Activar" }}
+          </app-button>
+          <app-button
+            variant="danger"
+            size="sm"
+            (click)="deleteCategory(category)"
+          >
+            Eliminar
+          </app-button>
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+      <div class="pagination-info">
+        <span
+          >Mostrando {{ (currentPage() - 1) * pageSize() + 1 }} -
+          {{
+            currentPage() * pageSize() > totalCount()
+              ? totalCount()
+              : currentPage() * pageSize()
+          }}
+          de {{ totalCount() }} categorías</span
+        >
+      </div>
+
+      <div class="pagination-controls">
+        <app-button
+          variant="outline"
+          size="sm"
+          [disabled]="currentPage() === 1"
+          (click)="onPageChange(currentPage() - 1)"
+        >
+          Anterior
+        </app-button>
+
+        @for (page of pages; track page) {
+        <app-button
+          [variant]="page === currentPage() ? 'primary' : 'outline'"
+          size="sm"
+          (click)="onPageChange(page)"
+        >
+          {{ page }}
+        </app-button>
+        }
+
+        <app-button
+          variant="outline"
+          size="sm"
+          [disabled]="currentPage() === totalPages()"
+          (click)="onPageChange(currentPage() + 1)"
+        >
+          Siguiente
+        </app-button>
+      </div>
+
+      <div class="page-size-selector">
+        <label>Elementos por página:</label>
+        <select
+          (change)="onPageSizeChange(+$any($event.target).value)"
+          [value]="pageSize()"
+        >
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+    } @else {
+    <div class="no-categories">
+      <div class="no-categories-icon">🏷️</div>
+      <h3>No se encontraron categorías</h3>
+      <p>No hay categorías que coincidan con tu búsqueda.</p>
+      <app-button variant="primary" size="md" (click)="addCategory()">
+        Agregar Primera Categoría
+      </app-button>
+    </div>
+    }
+  </div>
+  }
+  <!-- Create Category Modal -->
+  <app-modal
+    [isOpen]="showCreateModal()"
+    title="Agregar Nueva Categoría"
+    size="md"
+    (close)="cancelCreate()"
+  >
+    <form
+      [formGroup]="createForm"
+      (ngSubmit)="onCreateCategory()"
+      class="modal-form"
+    >
+      <app-input
+        type="text"
+        placeholder="Nombre de la categoría"
+        formControlName="name"
+        [required]="true"
+      >
+        <span prefix>🏷️</span>
+        <span label>Nombre *</span>
+        @if (createForm.get('name')?.errors?.['required'] &&
+        createForm.get('name')?.touched) {
+        <span error>El nombre es requerido</span>
+        } @if (createForm.get('name')?.errors?.['minlength'] &&
+        createForm.get('name')?.touched) {
+        <span error>El nombre debe tener al menos 2 caracteres</span>
+        }
+      </app-input>
+
+      <app-input
+        type="text"
+        placeholder="ID de categoría padre (opcional)"
+        formControlName="categoryId"
+      >
+        <span prefix>🔗</span>
+        <span label>Categoría Padre</span>
+      </app-input>
+
+      <div class="modal-actions">
+        <app-button type="button" variant="outline" (click)="cancelCreate()">
+          Cancelar
+        </app-button>
+        <app-button
+          type="submit"
+          variant="primary"
+          [disabled]="createForm.invalid || isLoading()"
+          [loading]="isLoading()"
+        >
+          Crear Categoría
+        </app-button>
+      </div>
+    </form>
+  </app-modal>
+
+  <!-- Edit Category Modal -->
+  <app-modal
+    [isOpen]="showEditModal()"
+    title="Editar Categoría"
+    size="md"
+    (close)="cancelEdit()"
+  >
+    <form
+      [formGroup]="editForm"
+      (ngSubmit)="onUpdateCategory()"
+      class="modal-form"
+    >
+      <app-input
+        type="text"
+        placeholder="Nombre de la categoría"
+        formControlName="name"
+        [required]="true"
+      >
+        <span prefix>🏷️</span>
+        <span label>Nombre *</span>
+        @if (editForm.get('name')?.errors?.['required'] &&
+        editForm.get('name')?.touched) {
+        <span error>El nombre es requerido</span>
+        } @if (editForm.get('name')?.errors?.['minlength'] &&
+        editForm.get('name')?.touched) {
+        <span error>El nombre debe tener al menos 2 caracteres</span>
+        }
+      </app-input>
+
+      <div class="checkbox-field">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            formControlName="isActive"
+            class="checkbox-input"
+          />
+          <span class="checkbox-custom"></span>
+          <span class="checkbox-text">Categoría activa</span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <app-button type="button" variant="outline" (click)="cancelEdit()">
+          Cancelar
+        </app-button>
+        <app-button
+          type="submit"
+          variant="primary"
+          [disabled]="editForm.invalid || isLoading()"
+          [loading]="isLoading()"
+        >
+          Actualizar Categoría
+        </app-button>
+      </div>
+    </form>
+  </app-modal>
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal()"
+    title="Eliminar Categoría"
+    [message]="getDeleteMessage()"
+    confirmText="Eliminar"
+    cancelText="Cancelar"
+    variant="danger"
+    [isLoading]="isLoading()"
+    (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()"
+  ></app-confirmation-modal>
+</div>

@@ -1,0 +1,114 @@
+<div class="login-container">
+  <!-- Left Side - Branding/Image -->
+  <div class="login-container__brand">
+    <div class="brand-content">
+      <div class="brand-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 4V2C7 1.45 7.45 1 8 1H16C16.55 1 17 1.45 17 2V4H20C20.55 4 21 4.45 21 5S20.55 6 20 6H19V19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19V6H4C3.45 6 3 5.55 3 5S3.45 4 4 4H7ZM9 3V4H15V3H9ZM7 6V19H17V6H7Z"/>
+            <path d="M9 8V17H11V8H9ZM13 8V17H15V8H13Z"/>
+          </svg>
+        </div>
+        <h1>ShopCenter</h1>
+      </div>
+      
+      <div class="brand-message">
+        <h2>Bienvenido de vuelta</h2>
+        <p>Accede a tu panel de administración y gestiona tu tienda online de manera eficiente.</p>
+      </div>
+      
+      <div class="brand-features">
+        <div class="feature">
+          <div class="feature-icon">🛍️</div>
+          <span>Gestión de productos</span>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📦</div>
+          <span>Control de inventario</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Right Side - Login Form -->
+  <div class="login-container__form">
+    <div class="login-form">
+      <div class="form-header">
+        <h2>Panel de Administración</h2>
+        <p>Ingresa tus credenciales para acceder al sistema</p>
+      </div>
+      
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="login-form__content">
+        <!-- Email Input -->
+        <app-input 
+          formControlName="email" 
+          type="email" 
+          [required]="true"
+          placeholder="tucorreo@ejemplo.com"
+          size="md">
+          <label label>Correo Electrónico</label>
+          <span prefix>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+          </span>
+          <span error>Por favor ingresa un correo electrónico válido</span>
+        </app-input>
+        
+        <!-- Password Input -->
+        <app-input 
+          formControlName="password" 
+          type="password" 
+          [required]="true"
+          placeholder="Ingresa tu contraseña"
+          size="md">
+          <label label>Contraseña</label>
+          <span prefix>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1C8.676 1 6 3.676 6 7v1H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-2V7c0-3.324-2.676-6-6-6zm0 2c2.206 0 4 1.794 4 4v1H8V7c0-2.206 1.794-4 4-4zm0 10c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/>
+            </svg>
+          </span>
+          <span error>La contraseña es requerida</span>
+        </app-input>
+        
+        
+        <!-- Global Error Message -->
+        @if (errorMessage()) {
+          <div class="global-error">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"/>
+            </svg>
+            {{ errorMessage() }}
+          </div>
+        }
+        
+        <!-- Submit Button -->
+        <app-button 
+          type="submit" 
+          variant="primary" 
+          size="md" 
+          [fullWidth]="true"
+          [loading]="isLoading()"
+          [disabled]="loginForm.invalid">
+          @if (!isLoading()) {
+            Acceder al Panel
+          } @else {
+            Accediendo...
+          }
+        </app-button>
+
+        <!-- Catalog Link -->
+        <div class="catalog-link">
+          <span>¿Solo quieres explorar productos?</span>
+          <app-button 
+            variant="outline" 
+            size="sm" 
+            [fullWidth]="true"
+            (click)="goToCatalog()">
+            Ver Catálogo
+          </app-button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

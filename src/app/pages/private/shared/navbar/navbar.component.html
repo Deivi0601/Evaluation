@@ -1,0 +1,46 @@
+<nav class="admin-navbar">
+  <div class="navbar-container">
+    <!-- Logo/Brand -->
+    <div class="navbar-brand">
+      <h2>Admin Panel</h2>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="navbar-nav">
+      <a 
+        routerLink="/admin/products" 
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        <span class="nav-icon">📦</span>
+        Productos
+      </a>
+      <a 
+        routerLink="/admin/categories" 
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        <span class="nav-icon">🏷️</span>
+        Categorías
+      </a>
+    </div>
+
+    <!-- Actions -->
+    <div class="navbar-actions">
+      <app-button 
+        variant="outline" 
+        size="sm"
+        (click)="goToCatalog()"
+      >
+        Ver Catálogo
+      </app-button>
+      <app-button 
+        variant="danger" 
+        size="sm"
+        (click)="logout()"
+      >
+        Cerrar Sesión
+      </app-button>
+    </div>
+  </div>
+</nav>

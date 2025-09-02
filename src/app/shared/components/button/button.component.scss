@@ -1,0 +1,110 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as m;
+
+.btn {
+  @include m.btn-base;
+}
+
+// Size variants
+.btn-xs {
+  @include m.btn-size('xs');
+}
+
+.btn-sm {
+  @include m.btn-size('sm');
+}
+
+.btn-md {
+  @include m.btn-size('md');
+}
+
+.btn-lg {
+  @include m.btn-size('lg');
+}
+
+.btn-xl {
+  @include m.btn-size('xl');
+}
+
+// Color variants
+.btn-primary {
+  @include m.btn-variant($primary-color);
+}
+
+.btn-secondary {
+  @include m.btn-variant($white, $primary-color, $border-color, $background-light);
+  border: 1px solid $border-color;
+}
+
+.btn-success {
+  @include m.btn-variant($success-color);
+}
+
+.btn-warning {
+  @include m.btn-variant(#ff9800);
+}
+
+.btn-danger {
+  @include m.btn-variant($warn-color);
+}
+
+// Outline variant
+.btn-outline {
+  background: transparent;
+  border: 1px solid $primary-color;
+  color: $primary-color;
+  
+  &:hover {
+    background: rgba($primary-color, 0.1);
+  }
+  
+  &:active {
+    background: rgba($primary-color, 0.2);
+  }
+  
+  &:disabled {
+    background: transparent;
+    border-color: $border-color;
+    color: $text-secondary;
+  }
+  @include m.btn-variant(transparent, $primary-color, $primary-color, $primary-color);
+  
+  &:hover:not(:disabled) {
+    color: $white;
+  }
+}
+
+// Full width modifier
+.btn-full-width {
+  width: 100%;
+}
+
+// Loading state
+.btn-loading {
+  pointer-events: none;
+}
+
+// Spinner colors for different variants
+.btn-primary.btn-loading {
+  @include m.btn-loading-spinner($white, $white);
+}
+
+.btn-secondary.btn-loading {
+  @include m.btn-loading-spinner($primary-color, $primary-color);
+}
+
+.btn-success.btn-loading {
+  @include m.btn-loading-spinner($white, $white);
+}
+
+.btn-warning.btn-loading {
+  @include m.btn-loading-spinner($white, $white);
+}
+
+.btn-danger.btn-loading {
+  @include m.btn-loading-spinner($white, $white);
+}
+
+.btn-outline.btn-loading {
+  @include m.btn-loading-spinner($primary-color, $primary-color);
+}

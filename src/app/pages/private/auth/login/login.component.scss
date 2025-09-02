@@ -1,0 +1,260 @@
+@use '../../../../../styles/variables' as *;
+@use '../../../../../styles/mixins' as m;
+@use 'sass:color';
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.login-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(135deg, $primary-color 0%, $success-color 100%);
+
+  // Left Side - Branding
+  &__brand {
+    flex: 1;
+    display: none; // Hidden on mobile by default
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, $primary-color 0%, color.adjust($primary-color, $lightness: -10%) 50%, $success-color 100%);
+    
+    // Animated background pattern
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .brand-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: $spacing-xl * 2;
+      color: $white;
+    }
+  }
+
+  // Right Side - Form
+  &__form {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-xl;
+    background-color: $background-primary;
+    position: relative;
+    
+    // Subtle shadow for depth
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// Brand Section Styles
+.brand-logo {
+  @include m.flex-center(row);
+  margin-bottom: $spacing-xl * 2;
+
+  .logo-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba($white, 0.2);
+    border-radius: 16px;
+    @include m.flex-center;
+    margin-right: $spacing-lg;
+    backdrop-filter: blur(10px);
+
+    svg {
+      width: 32px;
+      height: 32px;
+      color: $white;
+    }
+  }
+
+  h1 {
+    @include m.heading('h1', $font-weight-bold);
+    @include m.text-gradient($white, rgba($white, 0.8));
+  }
+}
+
+.brand-message {
+  margin-bottom: $spacing-xl * 2;
+
+  h2 {
+    @include m.heading('h2', $font-weight-bold);
+    margin-bottom: $spacing-lg;
+  }
+
+  p {
+    font-size: $font-size-lg;
+    opacity: 0.9;
+    line-height: 1.6;
+    max-width: 400px;
+  }
+}
+
+.brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+
+  .feature {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: $spacing-md;
+    background: rgba($white, 0.1);
+    border-radius: $border-radius-base;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba($white, 0.2);
+
+    .feature-icon {
+      font-size: 1.5rem;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba($white, 0.2);
+      border-radius: 8px;
+    }
+
+    span {
+      font-weight: $font-weight-medium;
+      font-size: $font-size-base;
+    }
+  }
+}
+
+// Form Styles
+.login-form {
+  width: 100%;
+  max-width: 450px;
+  position: relative;
+
+  .form-header {
+    text-align: center;
+    margin-bottom: $spacing-xl * 1.5;
+
+    h2 {
+      @include m.heading('h1', $font-weight-bold, $text-primary);
+      margin-bottom: $spacing-sm;
+      @include m.text-gradient($text-primary, $primary-color, 135deg);
+    }
+
+    p {
+      color: $text-secondary;
+      font-size: $font-size-base;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xl;
+  }
+}
+
+
+// Global Error Message
+.global-error {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg;
+  background: color.adjust($warn-color, $lightness: 45%);
+  color: $warn-color;
+  border: 1px solid color.adjust($warn-color, $lightness: 30%);
+  border-radius: $border-radius-base;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+
+// Animations
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+// Responsive Design
+@media (max-width: 767px) {
+  .login-container {
+    background: $background-primary;
+
+    &__form {
+      box-shadow: none;
+      padding: $spacing-lg;
+    }
+  }
+
+  .login-form {
+    max-width: 100%;
+
+    .form-header h2 {
+      font-size: 2rem;
+    }
+  }
+
+  .catalog-link {
+    margin-top: $spacing-lg;
+    text-align: center;
+    
+    p {
+      margin-bottom: $spacing-sm;
+      color: $text-secondary;
+      font-size: $font-size-sm;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .login-container__brand {
+    display: flex; // Show brand section on tablets and larger
+  }
+}
+
+@media (min-width: 1024px) {
+  .login-container {
+    &__brand {
+      flex: 1.2;
+    }
+
+    &__form {
+      flex: 1;
+    }
+  }
+
+  .login-form {
+    max-width: 480px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .login-container__brand {
+    flex: 1.5;
+  }
+}

@@ -1,0 +1,68 @@
+<div class="product-detail-container">
+  @if (isLoading()) {
+    <div class="loading">Cargando...</div>
+  } @else if (product()) {
+    <!-- Back Button -->
+    <div class="back-section">
+      <app-button variant="outline" size="sm" (click)="goBack()">
+        ← Volver al Catálogo
+      </app-button>
+    </div>
+
+    <!-- Product Content -->
+    <div class="product-content">
+      <!-- Image Gallery -->
+      <div class="image-section">
+        <div class="main-image">
+          <img [src]="selectedImage()" [alt]="product()!.name" />
+        </div>
+        @if (product()!.gallery && product()!.gallery!.length > 1) {
+          <div class="gallery-thumbnails">
+            @for (image of product()!.gallery; track image) {
+              <img 
+                [src]="image" 
+                [alt]="product()!.name"
+                [class.active]="selectedImage() === image"
+                (click)="selectImage(image)" />
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Info -->
+      <div class="info-section">
+        <div class="product-header">
+          <span class="category-badge">{{ product()!.category }}</span>
+          <h1 class="product-title">{{ product()!.name }}</h1>
+          <p class="product-description">{{ product()!.description }}</p>
+        </div>
+
+        <div class="price-section">
+          <span class="price">{{ formatPrice(product()!.price) }}</span>
+          <span class="stock-badge" [ngClass]="getStockStatus(product()!.stock).class">
+            {{ getStockStatus(product()!.stock).text }}
+          </span>
+        </div>
+
+        @if (product()!.specifications) {
+          <div class="specifications">
+            <h3>Especificaciones</h3>
+            <div class="spec-grid">
+              @for (spec of product()!.specifications | keyvalue; track spec.key) {
+                <div class="spec-item">
+                  <span class="spec-label">{{ spec.key }}:</span>
+                  <span class="spec-value">{{ spec.value }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="not-found">
+      <h2>Producto no encontrado</h2>
+      <app-button variant="primary" (click)="goBack()">Volver al Catálogo</app-button>
+    </div>
+  }
+</div>

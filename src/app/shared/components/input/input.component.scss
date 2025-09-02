@@ -1,0 +1,255 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as m;
+
+// Input container styles
+.input-container {
+  margin-bottom: $spacing-lg;
+  position: relative;
+  width: 100%;
+
+  &.focused {
+    .input-wrapper {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+    }
+  }
+
+  &.invalid {
+    .input-wrapper {
+      border-color: $warn-color;
+      
+      &:focus-within {
+        box-shadow: 0 0 0 3px rgba($warn-color, 0.1);
+      }
+    }
+  }
+
+  &.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+// Size variants
+.input-sm {
+  .form-input {
+    @include m.input-size('sm');
+  }
+  
+  .input-prefix,
+  .input-suffix {
+    @include m.input-affix-size('sm');
+  }
+}
+
+.input-md {
+  .form-input {
+    @include m.input-size('md');
+  }
+  
+  .input-prefix,
+  .input-suffix {
+    @include m.input-affix-size('md');
+  }
+}
+
+.input-lg {
+  .form-input {
+    @include m.input-size('lg');
+  }
+  
+  .input-prefix,
+  .input-suffix {
+    @include m.input-affix-size('lg');
+  }
+}
+
+// Label styles
+.input-label {
+  display: block;
+  margin-bottom: $spacing-xs;
+  font-weight: 500;
+  color: $text-primary;
+  font-size: $font-size-sm;
+}
+
+// Input wrapper with prefix/suffix support
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  background-color: $white;
+  border: $border-width solid $border-color;
+  border-radius: $border-radius-base;
+  transition: $transition-base;
+  position: relative;
+
+  &:focus-within {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  }
+
+  &.has-prefix {
+    .form-input {
+      padding-left: 0;
+    }
+  }
+
+  &.has-suffix {
+    .form-input {
+      padding-right: 0;
+    }
+  }
+
+  &.has-password-toggle {
+    .form-input {
+      padding-right: 0;
+    }
+  }
+}
+
+// Input field
+.form-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  @include m.input-base;
+  
+  // Override base styles for wrapper context
+  border: none;
+  box-shadow: none;
+  
+  &:focus {
+    border: none;
+    box-shadow: none;
+  }
+}
+
+// Prefix and suffix
+.input-prefix,
+.input-suffix {
+  display: flex;
+  align-items: center;
+  color: $text-secondary;
+  background-color: $background-light;
+  border-radius: $border-radius-base;
+  white-space: nowrap;
+  
+  ::ng-deep * {
+    color: inherit;
+  }
+}
+
+.input-prefix {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: $border-width solid $border-color;
+}
+
+.input-suffix {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: $border-width solid $border-color;
+  @include m.input-affix-size('md');
+}
+
+// Password toggle button
+.password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-sm;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: $text-secondary;
+  transition: $transition-base;
+  min-width: 40px;
+
+  &:hover {
+    color: $text-primary;
+    background-color: $background-light;
+  }
+
+  &:focus {
+    outline: none;
+    color: $primary-color;
+  }
+}
+
+// Error container
+.error-container {
+  margin-top: $spacing-sm;
+}
+
+// Error message styles
+.error-message {
+  display: block;
+  margin-top: $spacing-xs;
+  color: $warn-color;
+  font-size: $font-size-sm;
+  min-height: 1.25rem;
+  margin-top: $spacing-sm;
+  
+  ::ng-deep [error] {
+    color: $warn-color !important;
+    font-size: $font-size-sm;
+    display: block;
+    margin: 0;
+  }
+  
+  .validation-error {
+    color: $warn-color !important;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    display: block;
+  }
+}
+
+// Error container styles
+.error-container {
+  margin-top: $spacing-sm;
+  
+  * {
+    color: $warn-color !important;
+  }
+  
+  span, div, p {
+    color: $warn-color !important;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+}
+
+// Helper text
+.helper-text {
+  margin-top: $spacing-sm;
+  color: $text-secondary;
+  font-size: $font-size-sm;
+}
+
+// Focus states for better accessibility
+.input-wrapper:focus-within {
+  .input-prefix,
+  .input-suffix {
+    border-color: $primary-color;
+    background-color: rgba($primary-color, 0.05);
+  }
+}
+
+// Invalid state
+.invalid {
+  .input-wrapper {
+    border-color: $warn-color;
+    
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba($warn-color, 0.1);
+    }
+    
+    .input-prefix,
+    .input-suffix {
+      border-color: $warn-color;
+      background-color: rgba($warn-color, 0.05);
+    }
+  }
+}

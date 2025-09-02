@@ -1,0 +1,189 @@
+@import '../../../styles/variables';
+
+.image-gallery {
+  .no-images {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-xxl;
+    border: 2px dashed $border-color;
+    border-radius: $border-radius-lg;
+    background: $background-light;
+    text-align: center;
+    
+    .no-images-icon {
+      font-size: 3rem;
+      margin-bottom: $spacing-md;
+      opacity: 0.5;
+    }
+    
+    p {
+      color: $text-secondary;
+      margin-bottom: $spacing-lg;
+      font-size: $font-size-base;
+    }
+  }
+  
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-lg;
+    
+    h4 {
+      margin: 0;
+      font-size: $font-size-lg;
+      font-weight: $font-weight-semibold;
+      color: $text-primary;
+    }
+  }
+  
+  .images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: $spacing-md;
+    margin-bottom: $spacing-lg;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: $spacing-sm;
+    }
+  }
+  
+  .image-item {
+    border: 2px solid transparent;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    background: $white;
+    box-shadow: $box-shadow-base;
+    transition: $transition-base;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $box-shadow-lg;
+    }
+    
+    &.primary {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 1px rgba($primary-color, 0.2), $box-shadow-base;
+    }
+  }
+  
+  .image-container {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    
+    .product-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: $transition-base;
+    }
+    
+    .primary-badge {
+      position: absolute;
+      top: $spacing-xs;
+      left: $spacing-xs;
+      background: $primary-color;
+      color: $white;
+      padding: 0.25rem $spacing-xs;
+      border-radius: $border-radius-full;
+      font-size: $font-size-xs;
+      font-weight: $font-weight-medium;
+      z-index: 2;
+    }
+    
+    .image-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba($dark, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: $transition-base;
+      
+      .image-actions {
+        display: flex;
+        gap: $spacing-xs;
+      }
+    }
+    
+    &:hover .image-overlay {
+      opacity: 1;
+    }
+  }
+  
+  .image-info {
+    padding: $spacing-sm;
+    
+    .image-name {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+      color: $text-primary;
+      margin: 0 0 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .image-size {
+      font-size: $font-size-xs;
+      color: $text-secondary;
+      margin: 0 0 0.25rem;
+    }
+    
+    .image-alt {
+      font-size: $font-size-xs;
+      color: $text-secondary;
+      margin: 0;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  
+  .reorder-section {
+    padding: $spacing-md;
+    background: rgba($primary-color, 0.05);
+    border-radius: $border-radius-base;
+    border: 1px dashed rgba($primary-color, 0.3);
+    
+    .reorder-hint {
+      margin: 0;
+      font-size: $font-size-sm;
+      color: $text-secondary;
+      text-align: center;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .image-gallery {
+    .gallery-header {
+      flex-direction: column;
+      gap: $spacing-sm;
+      align-items: stretch;
+      
+      h4 {
+        text-align: center;
+      }
+    }
+    
+    .image-item .image-overlay {
+      opacity: 1;
+      background: rgba($dark, 0.5);
+      
+      .image-actions {
+        flex-direction: column;
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+<div [class]="containerClasses()">
+  <!-- Label projection -->
+  <div class="label-container" *ngIf="hasLabel">
+    <ng-content select="[label]"></ng-content>
+  </div>
+
+  <!-- Input container with prefix/suffix -->
+  <div [class]="inputContainerClasses()">
+    <!-- Prefix -->
+    <div class="input-prefix" *ngIf="hasPrefix">
+      <ng-content select="[prefix]"></ng-content>
+    </div>
+
+    <!-- Input field -->
+    <input
+      #inputElement
+      [type]="type()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [value]="value()"
+      [class]="inputClasses()"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+      (focus)="onFocus()"
+    />
+
+    <!-- Suffix -->
+    <div class="input-suffix" *ngIf="hasSuffix">
+      <ng-content select="[suffix]"></ng-content>
+    </div>
+
+    <!-- Password toggle -->
+    <button 
+      type="button" 
+      class="password-toggle"
+      *ngIf="type() === 'password'"
+      (click)="togglePasswordVisibility()"
+    >
+      {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+    </button>
+  </div>
+
+  <!-- Error message projection -->
+  <div class="error-container" *ngIf="(hasError || validationError()) && (touched() || dirty())">
+    <ng-content select="[error]" *ngIf="hasError"></ng-content>
+    <span class="validation-error" *ngIf="!hasError && validationError()">
+      {{ validationError() }}
+    </span>
+  </div>
+
+  <!-- Helper text -->
+  <div class="helper-text" *ngIf="helperText() && !hasError">
+    {{ helperText() }}
+  </div>
+</div>

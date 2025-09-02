@@ -1,0 +1,441 @@
+<app-navbar></app-navbar>
+
+<div class="products-container">
+  <div class="products-header">
+    <div class="header-content">
+      <h1>Gestión de Productos</h1>
+      <p>Administra el inventario de productos de tu tienda</p>
+    </div>
+
+    <div class="header-actions">
+      <app-button variant="primary" size="md" (click)="addProduct()">
+        + Agregar Producto
+      </app-button>
+    </div>
+  </div>
+
+  <div class="products-filters">
+    <div class="search-container">
+      <app-input
+        type="text"
+        placeholder="Buscar productos por nombre, descripción o categoría..."
+        (input)="onSearch($event)"
+      >
+        <span prefix>🔍</span>
+      </app-input>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+  <div class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Cargando productos...</p>
+  </div>
+  } @else {
+  <div class="products-content">
+    <div class="products-stats">
+      <div class="stat-card">
+        <span class="stat-number">{{ products().length }}</span>
+        <span class="stat-label">Productos Mostrados</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ totalCount() }}</span>
+        <span class="stat-label">Total Registros</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ getActiveProducts() }}</span>
+        <span class="stat-label">Productos Activos</span>
+      </div>
+    </div>
+
+    @if (products().length > 0) {
+    <div class="products-table-container">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+          <tr class="product-row">
+            <td class="product-sku">
+              <span class="sku-code">{{ product.sku }}</span>
+            </td>
+            <td class="product-info-cell">
+              <div class="product-info">
+                <h3 class="product-name">{{ product.name }}</h3>
+              </div>
+            </td>
+            <td class="product-category">
+              <span class="category-badge">{{
+                getCategoryName(product.categoryName)
+              }}</span>
+            </td>
+            <td class="product-price">
+              <span class="price"
+                >{{ product.price | number : "1.2-2" }}
+                {{ product.currency }}</span
+              >
+            </td>
+            <td class="product-status">
+              <button
+                class="status-toggle"
+                [class.active]="product.isActive"
+                [class.inactive]="!product.isActive"
+                (click)="toggleProductStatus(product)"
+              >
+                {{ product.isActive ? "Activo" : "Inactivo" }}
+              </button>
+            </td>
+            <td class="product-actions">
+              <div class="action-buttons">
+                <app-button
+                  variant="outline"
+                  size="sm"
+                  (click)="editProduct(product)"
+                >
+                  Editar
+                </app-button>
+                <app-button
+                  variant="danger"
+                  size="sm"
+                  (click)="deleteProduct(product)"
+                >
+                  Eliminar
+                </app-button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+      <div class="pagination-info">
+        <span
+          >Mostrando {{ (currentPage() - 1) * pageSize() + 1 }} -
+          {{
+            currentPage() * pageSize() > totalCount()
+              ? totalCount()
+              : currentPage() * pageSize()
+          }}
+          de {{ totalCount() }} productos</span
+        >
+      </div>
+
+      <div class="pagination-controls">
+        <app-button
+          variant="outline"
+          size="sm"
+          [disabled]="currentPage() === 1"
+          (click)="onPageChange(currentPage() - 1)"
+        >
+          Anterior
+        </app-button>
+
+        @for (page of pages(); track page) {
+        <app-button
+          [variant]="page === currentPage() ? 'primary' : 'outline'"
+          size="sm"
+          (click)="onPageChange(page)"
+        >
+          {{ page }}
+        </app-button>
+        }
+
+        <app-button
+          variant="outline"
+          size="sm"
+          [disabled]="currentPage() === totalPages()"
+          (click)="onPageChange(currentPage() + 1)"
+        >
+          Siguiente
+        </app-button>
+      </div>
+
+      <div class="page-size-selector">
+        <label>Elementos por página:</label>
+        <select
+          (change)="onPageSizeChange(+$any($event.target).value)"
+          [value]="pageSize()"
+        >
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+    } @else {
+    <div class="no-products">
+      <div class="no-products-icon">📦</div>
+      <h3>No se encontraron productos</h3>
+      <p>No hay productos que coincidan con tu búsqueda.</p>
+      <app-button variant="primary" size="md" (click)="addProduct()">
+        Agregar Primer Producto
+      </app-button>
+    </div>
+    }
+  </div>
+  }
+</div>
+
+<!-- Create Product Modal -->
+<app-modal
+  [isOpen]="showCreateModal()"
+  title="Agregar Nuevo Producto"
+  size="lg"
+  (close)="cancelCreate()"
+>
+  <form
+    [formGroup]="createForm"
+    (ngSubmit)="onCreateProduct()"
+    class="modal-form"
+  >
+    <div class="form-row">
+      <app-input
+        type="text"
+        placeholder="SKU del producto"
+        formControlName="sku"
+        [required]="true"
+      >
+        <span prefix>🏷️</span>
+        <span label>SKU *</span>
+        @if (createForm.get('sku')?.errors?.['required'] &&
+        createForm.get('sku')?.touched) {
+        <span error>El SKU es requerido</span>
+        } @if (createForm.get('sku')?.errors?.['minlength'] &&
+        createForm.get('sku')?.touched) {
+        <span error>El SKU debe tener al menos 3 caracteres</span>
+        }
+      </app-input>
+
+      <app-input
+        type="text"
+        placeholder="Nombre del producto"
+        formControlName="name"
+        [required]="true"
+      >
+        <span prefix>📦</span>
+        <span label>Nombre *</span>
+        @if (createForm.get('name')?.errors?.['required'] &&
+        createForm.get('name')?.touched) {
+        <span error>El nombre es requerido</span>
+        }
+      </app-input>
+    </div>
+
+    <app-input
+      type="text"
+      placeholder="Descripción del producto"
+      formControlName="description"
+      [required]="true"
+    >
+      <span prefix>📝</span>
+      <span label>Descripción *</span>
+      @if (createForm.get('description')?.errors?.['required'] &&
+      createForm.get('description')?.touched) {
+      <span error>La descripción es requerida</span>
+      }
+    </app-input>
+
+    <div class="form-row">
+      <app-input
+        type="number"
+        placeholder="0.00"
+        formControlName="price"
+        [required]="true"
+      >
+        <span prefix>💰</span>
+        <span label>Precio *</span>
+        @if (createForm.get('price')?.errors?.['required'] &&
+        createForm.get('price')?.touched) {
+        <span error>El precio es requerido</span>
+        } @if (createForm.get('price')?.errors?.['min'] &&
+        createForm.get('price')?.touched) {
+        <span error>El precio debe ser mayor a 0</span>
+        }
+      </app-input>
+
+      <div class="form-field">
+        <select formControlName="currency" class="form-select">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="COP">COP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Categoría *</label>
+      <select formControlName="categoryId" class="form-select">
+        <option value="">Seleccionar categoría</option>
+        @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      @if (createForm.get('categoryId')?.errors?.['required'] &&
+      createForm.get('categoryId')?.touched) {
+      <div class="error-message">La categoría es requerida</div>
+      }
+    </div>
+
+    <div class="image-upload-section">
+      <label>Imagen del producto *</label>
+      <app-image-upload
+        [maxFiles]="1"
+        [maxFileSize]="10485760"
+        [allowPrimarySelection]="false"
+        [existingImagesCount]="0"
+        (imagesSelected)="onImagesSelected($event)"
+        (uploadRequested)="onUploadImages($event)"
+      ></app-image-upload>
+      @if (selectedImages().length === 0) {
+      <div class="error-message">La imagen es requerida</div>
+      }
+    </div>
+
+    <div class="modal-actions">
+      <app-button type="button" variant="outline" (click)="cancelCreate()">
+        Cancelar
+      </app-button>
+      <app-button
+        type="submit"
+        variant="primary"
+        [disabled]="createForm.invalid || isLoading()"
+        [loading]="isLoading()"
+      >
+        Crear Producto
+      </app-button>
+    </div>
+  </form>
+</app-modal>
+
+<!-- Edit Product Modal -->
+<app-modal
+  [isOpen]="showEditModal()"
+  title="Editar Producto"
+  size="lg"
+  (close)="cancelEdit()"
+>
+  <form
+    [formGroup]="editForm"
+    (ngSubmit)="onUpdateProduct()"
+    class="modal-form"
+  >
+    <app-input
+      type="text"
+      placeholder="Nombre del producto"
+      formControlName="name"
+      [required]="true"
+    >
+      <span prefix>📦</span>
+      <span label>Nombre *</span>
+      @if (editForm.get('name')?.errors?.['required'] &&
+      editForm.get('name')?.touched) {
+      <span error>El nombre es requerido</span>
+      }
+    </app-input>
+
+    <app-input
+      type="text"
+      placeholder="Descripción del producto"
+      formControlName="description"
+      [required]="true"
+    >
+      <span prefix>📝</span>
+      <span label>Descripción *</span>
+      @if (editForm.get('description')?.errors?.['required'] &&
+      editForm.get('description')?.touched) {
+      <span error>La descripción es requerida</span>
+      }
+    </app-input>
+
+    <div class="form-row">
+      <app-input
+        type="number"
+        placeholder="0.00"
+        formControlName="price"
+        [required]="true"
+      >
+        <span prefix>💰</span>
+        <span label>Precio *</span>
+        @if (editForm.get('price')?.errors?.['required'] &&
+        editForm.get('price')?.touched) {
+        <span error>El precio es requerido</span>
+        } @if (editForm.get('price')?.errors?.['min'] &&
+        editForm.get('price')?.touched) {
+        <span error>El precio debe ser mayor a 0</span>
+        }
+      </app-input>
+
+      <div class="form-field">
+        <label>Moneda *</label>
+        <select formControlName="currency" class="form-select">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="COP">COP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Categoría *</label>
+      <select formControlName="categoryId" class="form-select">
+        @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      @if (editForm.get('categoryId')?.errors?.['required'] &&
+      editForm.get('categoryId')?.touched) {
+      <div class="error-message">La categoría es requerida</div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          formControlName="isActive"
+          class="checkbox-input"
+        />
+        <span class="checkbox-text">Producto activo</span>
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <app-button type="button" variant="outline" (click)="cancelEdit()">
+        Cancelar
+      </app-button>
+      <app-button
+        type="submit"
+        variant="primary"
+        [disabled]="editForm.invalid || isLoading()"
+        [loading]="isLoading()"
+      >
+        Actualizar Producto
+      </app-button>
+    </div>
+  </form>
+</app-modal>
+
+<!-- Delete Confirmation Modal -->
+<app-confirmation-modal
+  [isOpen]="showDeleteModal()"
+  title="Eliminar Producto"
+  [message]="getDeleteMessage()"
+  confirmText="Eliminar"
+  cancelText="Cancelar"
+  variant="danger"
+  [isLoading]="isLoading()"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+></app-confirmation-modal>

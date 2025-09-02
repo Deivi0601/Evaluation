@@ -1,0 +1,73 @@
+@use '../../../../styles/variables' as v;
+
+.example-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: v.$spacing-xl;
+  
+  h2 {
+    color: v.$text-primary;
+    margin-bottom: v.$spacing-xl;
+    text-align: center;
+  }
+}
+
+.section {
+  margin-bottom: v.$spacing-xl * 2;
+  
+  h3 {
+    color: v.$text-primary;
+    margin-bottom: v.$spacing-lg;
+    border-bottom: 2px solid v.$primary-color;
+    padding-bottom: v.$spacing-sm;
+  }
+  
+  h4 {
+    color: v.$text-secondary;
+    margin: v.$spacing-lg 0 v.$spacing-md 0;
+    font-size: v.$font-size-base;
+    font-weight: v.$font-weight-medium;
+  }
+}
+
+.button-grid {
+  .button-row {
+    display: flex;
+    gap: v.$spacing-md;
+    margin-bottom: v.$spacing-lg;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
+.form-examples {
+  max-width: 500px;
+  
+  .size-examples {
+    display: grid;
+    gap: v.$spacing-md;
+    margin-bottom: v.$spacing-lg;
+  }
+}
+
+.form-status {
+  background-color: v.$background-light;
+  padding: v.$spacing-lg;
+  border-radius: v.$border-radius-base;
+  border: v.$border-width solid v.$border-color;
+  
+  p {
+    margin-bottom: v.$spacing-sm;
+    color: v.$text-primary;
+  }
+  
+  pre {
+    background-color: v.$white;
+    padding: v.$spacing-md;
+    border-radius: v.$border-radius-sm;
+    border: v.$border-width solid v.$border-color;
+    font-size: v.$font-size-sm;
+    color: v.$text-primary;
+    overflow-x: auto;
+  }
+}

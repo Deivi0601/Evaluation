@@ -1,0 +1,90 @@
+@use '../../../../styles/variables' as *;
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: $spacing-md;
+}
+
+.modal-content {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $box-shadow-lg;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  
+  &.sm { max-width: 400px; }
+  &.md { max-width: 500px; }
+  &.lg { max-width: 700px; }
+  &.xl { max-width: 900px; }
+  &.full { max-width: 95vw; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-lg;
+  border-bottom: 1px solid $border-color;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: $text-secondary;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $border-radius-base;
+  transition: $transition-base;
+  
+  &:hover {
+    background: $background-light;
+    color: $text-primary;
+  }
+}
+
+.modal-body {
+  padding: $spacing-lg;
+}
+
+.modal-footer {
+  padding: $spacing-md $spacing-lg;
+  border-top: 1px solid $border-color;
+  background: $background-light;
+  border-radius: 0 0 $border-radius-lg $border-radius-lg;
+}
+
+@media (max-width: 640px) {
+  .modal-content {
+    margin: $spacing-sm;
+    max-width: calc(100vw - #{$spacing-md * 2});
+  }
+  
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: $spacing-md;
+  }
+}

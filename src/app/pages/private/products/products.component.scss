@@ -299,13 +299,11 @@
   width: 80px;
 }
 
-.product-image {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: $border-radius-base;
-  border: 1px solid $border-color;
-}
+// .product-image {
+//   object-fit: cover;
+//   border-radius: $border-radius-base;
+//   border: 1px solid $border-color;
+// }
 
 .product-info {
   .product-name {

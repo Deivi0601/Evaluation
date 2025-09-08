@@ -465,12 +465,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   getProductImage(product: IProduct.Product): string {
     // Return default image since API doesn't provide product images
-    return '/assets/images/no-image.png';
+    return 'no-image.webp';
   }
 
   onImageError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    img.src = '/assets/images/no-image.png';
+    img.src = 'no-image.webp';
   }
 
   ngOnDestroy(): void {

@@ -3,6 +3,7 @@ export namespace IProduct {
     id: number;
     sku: string;
     name: string;
+    description: string;
     price: number;
     currency: string;
     categoryName: string;
@@ -16,7 +17,7 @@ export namespace IProduct {
     price: number;
     currency: string;
     categoryId: number;
-    image: string;
+    image: File;
   }
 
   export interface UpdateRequest {

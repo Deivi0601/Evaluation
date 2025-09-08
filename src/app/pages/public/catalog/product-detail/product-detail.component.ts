@@ -2,6 +2,11 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { ProductsUseCase } from 'src/app/core/products/domain/use-case';
+import { IProduct } from 'src/app/core/products/domain/interfaces';
+import { IGeneric } from 'src/app/core/architecture/interface/generic.interface';
+import { providersProducts } from 'src/app/core/products/domain/providers';
+import { ToastService } from 'src/app/shared/services/toast.service';
 
 export interface Product {
   id: number;
@@ -19,6 +24,7 @@ export interface Product {
   selector: 'app-product-detail',
   standalone: true,
   imports: [CommonModule, ButtonComponent],
+  providers: [...providersProducts],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
 })
@@ -26,6 +32,7 @@ export class ProductDetailComponent implements OnInit {
   product = signal<Product | null>(null);
   selectedImage = signal<string>('');
   isLoading = signal(true);
+  error = signal<string | null>(null);
 
   // Sample products data (same as catalog)
   private products: Product[] = [
@@ -78,7 +85,9 @@ export class ProductDetailComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private productsUseCase: ProductsUseCase,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -90,16 +99,60 @@ export class ProductDetailComponent implements OnInit {
 
   private loadProduct(id: number): void {
     this.isLoading.set(true);
+    this.error.set(null);
     
-    // Simulate API call delay
-    setTimeout(() => {
-      const foundProduct = this.products.find(p => p.id === id);
-      if (foundProduct) {
-        this.product.set(foundProduct);
-        this.selectedImage.set(foundProduct.image);
+    this.productsUseCase.getById(id).subscribe({
+      next: (response) => {
+        if (response.isSuccess && response.data) {
+          // Map API response to component interface
+          const apiProduct = response.data;
+          const mappedProduct: Product = {
+            id: apiProduct.id,
+            name: apiProduct.name,
+            description: 'Descripción detallada del producto', // API doesn't provide description
+            price: apiProduct.price,
+            stock: 0, // API doesn't provide stock
+            image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&h=600&fit=crop',
+            category: apiProduct.categoryName,
+            specifications: {
+              'SKU': apiProduct.sku,
+              'Categoría': apiProduct.categoryName,
+              'Precio': `${apiProduct.price} ${apiProduct.currency}`,
+              'Estado': apiProduct.isActive ? 'Activo' : 'Inactivo'
+            },
+            gallery: [
+              'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&h=600&fit=crop',
+              'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&h=600&fit=crop',
+              'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&h=600&fit=crop'
+            ]
+          };
+          this.product.set(mappedProduct);
+          this.selectedImage.set(mappedProduct.image);
+          this.toastService.apiSuccess('Carga de producto', 'producto');
+        } else {
+          this.error.set('Producto no encontrado');
+          this.toastService.apiError('carga de producto', response.message || 'Producto no encontrado');
+        }
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading product:', error);
+        this.error.set('Error al cargar el producto');
+        this.toastService.apiError('carga de producto', 'No se pudo conectar con el servidor');
+        this.isLoading.set(false);
+        // Fallback to mock data
+        this.loadMockProduct(id);
       }
-      this.isLoading.set(false);
-    }, 500);
+    });
+  }
+
+  private loadMockProduct(id: number): void {
+    // Fallback to mock data
+    const foundProduct = this.products.find(p => p.id === id);
+    if (foundProduct) {
+      this.product.set(foundProduct);
+      this.selectedImage.set(foundProduct.image);
+    }
   }
 
   selectImage(imageUrl: string): void {

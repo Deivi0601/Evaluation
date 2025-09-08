@@ -1,31 +1,42 @@
-import { Component, computed, signal, ElementRef, ViewChild, AfterViewInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, computed, signal, ElementRef, ViewChild, AfterViewInit, OnDestroy, Inject, PLATFORM_ID, OnInit } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { InputComponent } from '../../../shared/components/input/input.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
+import { IProduct } from '../../../core/products/domain/interfaces';
+import { ICategory } from '../../../core/categories/domain/interfaces';
+import { ProductsUseCase } from 'src/app/core/products/domain/use-case';
+import { CategoriesUseCase } from 'src/app/core/categories/domain/use-case';
+import { ToastService } from 'src/app/shared/services/toast.service';
 
-export interface Product {
+// Using IProduct.Product interface from the domain
+
+export interface Category {
   id: number;
   name: string;
-  description: string;
-  price: number;
-  stock: number;
-  image: string;
-  category: string;
+  isActive?: boolean;
 }
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, InputComponent, ButtonComponent],
+  imports: [CommonModule, InputComponent, ButtonComponent, FormsModule],
   templateUrl: './catalog.component.html',
   styleUrl: './catalog.component.scss',
 })
-export class CatalogComponent implements AfterViewInit, OnDestroy {
+export class CatalogComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('productsSection') productsSection!: ElementRef;
+  
+  private destroy$ = new Subject<void>();
   
   constructor(
     private router: Router,
+    private productsUseCase: ProductsUseCase,
+    private categoriesUseCase: CategoriesUseCase,
+    private toastService: ToastService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
@@ -34,107 +45,33 @@ export class CatalogComponent implements AfterViewInit, OnDestroy {
   private currentPage = signal(1);
   private scrollListener?: () => void;
 
-  // Sample products data
-  products = signal<Product[]>([
-    {
-      id: 1,
-      name: 'Smartphone Galaxy Pro',
-      description: 'Smartphone de última generación con cámara de 108MP y pantalla AMOLED de 6.7"',
-      price: 899.99,
-      stock: 15,
-      image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop',
-      category: 'Electrónicos'
-    },
-    {
-      id: 2,
-      name: 'Laptop Gaming Elite',
-      description: 'Laptop para gaming con procesador Intel i7, 16GB RAM y tarjeta gráfica RTX 4060',
-      price: 1299.99,
-      stock: 8,
-      image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop',
-      category: 'Computadoras'
-    },
-    {
-      id: 3,
-      name: 'Auriculares Bluetooth Pro',
-      description: 'Auriculares inalámbricos con cancelación de ruido activa y 30h de batería',
-      price: 249.99,
-      stock: 23,
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop',
-      category: 'Audio'
-    },
-    {
-      id: 4,
-      name: 'Smartwatch Fitness',
-      description: 'Reloj inteligente con monitor de salud, GPS y resistencia al agua IP68',
-      price: 199.99,
-      stock: 31,
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=400&fit=crop',
-      category: 'Wearables'
-    },
-    {
-      id: 5,
-      name: 'Tablet Pro 12"',
-      description: 'Tablet profesional con pantalla de 12.9", procesador M2 y soporte para Apple Pencil',
-      price: 799.99,
-      stock: 12,
-      image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=400&fit=crop',
-      category: 'Tablets'
-    },
-    {
-      id: 6,
-      name: 'Cámara DSLR 4K',
-      description: 'Cámara profesional con grabación 4K, lente 18-55mm y pantalla táctil',
-      price: 649.99,
-      stock: 7,
-      image: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400&h=400&fit=crop',
-      category: 'Fotografía'
-    },
-    {
-      id: 7,
-      name: 'Consola Gaming Next-Gen',
-      description: 'Consola de videojuegos de nueva generación con 1TB SSD y soporte 4K HDR',
-      price: 499.99,
-      stock: 5,
-      image: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=400&fit=crop',
-      category: 'Gaming'
-    },
-    {
-      id: 8,
-      name: 'Monitor 4K Ultrawide',
-      description: 'Monitor curvo de 34" con resolución 4K, 144Hz y tecnología HDR10',
-      price: 599.99,
-      stock: 9,
-      image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&h=400&fit=crop',
-      category: 'Monitores'
-    }
-  ]);
+  // Signals for reactive state
+  products = signal<IProduct.Product[]>([]);
+  categories = signal<Category[]>([]);
+  isLoading = signal(true);
+  error = signal<string | null>(null);
 
   // Filter and search functionality
   searchTerm = signal<string>('');
   selectedCategory = signal<string>('');
 
-  // Get unique categories
-  categories = signal<string[]>([
-    'Todos',
-    ...Array.from(new Set(this.products().map(p => p.category)))
-  ]);
+  // Get categories for filter (including 'Todos')
+  filterCategories = computed(() => {
+    const cats = this.categories().map(c => c.name);
+    return ['Todos', ...cats];
+  });
 
-  // Filtered products based on search and category
+  // Filtered products based on search term only
   filteredProducts = computed(() => {
     let filtered = this.products();
 
     // Filter by search term
     if (this.searchTerm()) {
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(this.searchTerm().toLowerCase()) ||
-        product.description.toLowerCase().includes(this.searchTerm().toLowerCase())
+      const term = this.searchTerm().toLowerCase();
+      filtered = filtered.filter(product => 
+        product.name.toLowerCase().includes(term) ||
+        product.description.toLowerCase().includes(term)
       );
-    }
-
-    // Filter by category
-    if (this.selectedCategory() && this.selectedCategory() !== 'Todos') {
-      filtered = filtered.filter(product => product.category === this.selectedCategory());
     }
 
     return filtered;
@@ -147,11 +84,19 @@ export class CatalogComponent implements AfterViewInit, OnDestroy {
     return filtered.slice(0, endIndex);
   });
 
+  ngOnInit(): void {
+    this.loadProducts();
+    this.loadCategories();
+  }
+
   ngAfterViewInit(): void {
     this.setupInfiniteScroll();
   }
 
   ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    
     if (this.scrollListener && isPlatformBrowser(this.platformId)) {
       window.removeEventListener('scroll', this.scrollListener);
     }
@@ -163,6 +108,10 @@ export class CatalogComponent implements AfterViewInit, OnDestroy {
     }
 
     this.scrollListener = () => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+      
       const scrollPosition = window.innerHeight + window.scrollY;
       const documentHeight = document.documentElement.offsetHeight;
       
@@ -195,7 +144,7 @@ export class CatalogComponent implements AfterViewInit, OnDestroy {
     this.currentPage.set(1); // Reset pagination on category change
   }
 
-  viewProductDetail(product: Product): void {
+  viewProductDetail(product: IProduct.Product): void {
     // Navigate to product detail page
     this.router.navigate(['/catalog/product', product.id]);
   }
@@ -216,6 +165,120 @@ export class CatalogComponent implements AfterViewInit, OnDestroy {
       return { text: `${stock} disponibles`, class: 'in-stock' };
     }
   }
+
+  loadProducts(): void {
+    this.isLoading.set(true);
+    this.error.set(null);
+    
+    const params = {
+      page: 1,
+      limit: 50
+    };
+
+    this.productsUseCase.getAll(params).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        if (response.isSuccess && response.data && response.data.items) {
+          this.products.set(response.data.items);
+          this.toastService.apiSuccess('Carga de productos', 'productos');
+        } else {
+          this.error.set('Error al cargar los productos');
+          this.toastService.apiError('carga de productos', response.message || 'Error desconocido');
+        }
+        this.isLoading.set(false);
+      },
+      error: (error: any) => {
+        console.error('Error loading products:', error);
+        this.error.set('Error al conectar con el servidor');
+        this.toastService.apiError('carga de productos', 'No se pudo conectar con el servidor');
+        this.isLoading.set(false);
+        this.loadMockProducts();
+      }
+    });
+  }
+
+  private loadCategories(): void {
+    this.categoriesUseCase.getActive().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        if (response.isSuccess && response.data) {
+          const mappedCategories: Category[] = response.data.map((apiCategory: ICategory.Category) => ({
+            id: apiCategory.id,
+            name: apiCategory.name,
+            isActive: apiCategory.isActive
+          }));
+          this.categories.set(mappedCategories);
+          this.toastService.apiSuccess('Carga de categorías', 'categorías');
+        } else {
+          this.toastService.apiError('carga de categorías', response.message || 'Error desconocido');
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading categories:', error);
+        this.toastService.apiError('carga de categorías', 'No se pudo conectar con el servidor');
+        this.loadMockCategories();
+      }
+    });
+  }
+
+  private loadMockProducts(): void {
+    // Fallback mock data
+    const mockProducts: IProduct.Product[] = [
+      {
+        id: 1,
+        sku: 'SMART-001',
+        name: 'Smartphone Galaxy Pro',
+        description: 'Smartphone de última generación con cámara de 108MP y pantalla AMOLED de 6.7"',
+        price: 899.99,
+        currency: 'USD',
+        categoryName: 'Electrónicos',
+        isActive: true
+      },
+      {
+        id: 2,
+        sku: 'LAPTOP-001',
+        name: 'Laptop UltraBook',
+        description: 'Laptop ultradelgada con procesador Intel i7 y 16GB RAM',
+        price: 1299.99,
+        currency: 'USD',
+        categoryName: 'Computadoras',
+        isActive: true
+      },
+      {
+        id: 3,
+        sku: 'AUDIO-001',
+        name: 'Auriculares Bluetooth Pro',
+        description: 'Auriculares inalámbricos con cancelación de ruido activa',
+        price: 299.99,
+        currency: 'USD',
+        categoryName: 'Audio',
+        isActive: true
+      }
+    ];
+    this.products.set(mockProducts);
+  }
+
+  private loadMockCategories(): void {
+    const mockCategories: Category[] = [
+      { id: 1, name: 'Electrónicos', isActive: true },
+      { id: 2, name: 'Computadoras', isActive: true },
+      { id: 3, name: 'Audio', isActive: true }
+    ];
+    this.categories.set(mockCategories);
+  }
+
+  getProductImage(product: IProduct.Product): string {
+    // Return default image since API doesn't provide product images
+    return '/assets/images/no-image.png';
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = '/assets/images/no-image.png';
+  }
+
 
   goToLogin(): void {
     this.router.navigate(['/login']);

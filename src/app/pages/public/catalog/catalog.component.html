@@ -15,7 +15,7 @@
     </div>
   </div>
 
-  <!-- Filters Section -->
+  <!-- Search Section -->
   <div class="filters-section">
     <div class="filters-container">
       <!-- Search Input -->
@@ -33,41 +33,50 @@
           </span>
         </app-input>
       </div>
-
-      <!-- Category Filter -->
-      <div class="category-filter">
-        <div class="category-scroll">
-          <div class="category-buttons">
-            @for (category of categories(); track category) {
-              <app-button 
-                variant="outline"
-                size="sm"
-                [class.active]="selectedCategory() === category || (category === 'Todos' && !selectedCategory())"
-                (click)="onCategoryChange(category === 'Todos' ? '' : category)">
-                {{ category }}
-              </app-button>
-            }
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Cargando productos...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <div class="error-container">
+      <div class="error-content">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z"/>
+        </svg>
+        <h3>Error al cargar productos</h3>
+        <p>{{ error() }}</p>
+        <app-button variant="primary" size="sm" (click)="loadProducts()">
+          Reintentar
+        </app-button>
+      </div>
+    </div>
+  }
+
   <!-- Products Grid -->
-  <div class="products-section" #productsSection>
-    <div class="products-grid">
-      @for (product of displayedProducts(); track product.id) {
+  @if (!isLoading() && !error()) {
+    <div class="products-section" #productsSection>
+      <div class="products-grid">
+        @for (product of displayedProducts(); track product.id) {
         <div class="product-card">
           <!-- Product Image -->
           <div class="product-image-container">
             <img 
-              [src]="product.image" 
+              [src]="getProductImage(product)" 
               [alt]="product.name"
               class="product-image"
               loading="lazy"
+              (error)="onImageError($event)"
             />
             <div class="product-category-badge">
-              {{ product.category }}
+              {{ product.categoryName }}
             </div>
           </div>
 
@@ -76,17 +85,17 @@
             <h3 class="product-name">{{ product.name }}</h3>
             <p class="product-description">{{ product.description }}</p>
             
-            <!-- Price and Stock -->
+            <!-- Price -->
             <div class="product-details">
               <div class="price-container">
-                <span class="product-price">{{ formatPrice(product.price) }}</span>
+                <span class="product-price">{{ product.price | number : "1.2-2" }} {{ product.currency }}</span>
               </div>
               
-              <div class="stock-container">
+              <div class="status-container">
                 <span 
-                  class="stock-badge"
-                  [ngClass]="getStockStatus(product.stock).class">
-                  {{ getStockStatus(product.stock).text }}
+                  class="status-badge"
+                  [ngClass]="product.isActive ? 'active' : 'inactive'">
+                  {{ product.isActive ? 'Disponible' : 'No disponible' }}
                 </span>
               </div>
             </div>
@@ -115,12 +124,13 @@
         </div>
       }
     </div>
+    
+    <!-- Results Count -->
+    <div class="results-info">
+      <p class="results-count">
+        Mostrando {{ filteredProducts().length }} de {{ products().length }} productos
+      </p>
+    </div>
   </div>
-
-  <!-- Results Count -->
-  <div class="results-info">
-    <p class="results-count">
-      Mostrando {{ filteredProducts().length }} de {{ products().length }} productos
-    </p>
-  </div>
+  }
 </div>

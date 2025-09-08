@@ -18,7 +18,7 @@
     <div class="search-container">
       <app-input
         type="text"
-        placeholder="Buscar productos por nombre, descripción o categoría..."
+        placeholder="Buscar productos por nombre..."
         (input)="onSearch($event)"
       >
         <span prefix>🔍</span>
@@ -49,41 +49,44 @@
     </div>
 
     @if (products().length > 0) {
-    <div class="products-table-container">
-      <table class="products-table">
-        <thead>
-          <tr>
-            <th>SKU</th>
-            <th>Producto</th>
-            <th>Categoría</th>
-            <th>Precio</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (product of products(); track product.id) {
-          <tr class="product-row">
-            <td class="product-sku">
-              <span class="sku-code">{{ product.sku }}</span>
-            </td>
-            <td class="product-info-cell">
-              <div class="product-info">
-                <h3 class="product-name">{{ product.name }}</h3>
+    <div class="products-grid-container">
+      <div class="products-grid">
+        @for (product of products(); track product.id) {
+        <div class="product-card">
+          <!-- Product Image -->
+          <div class="product-image-container">
+            <img 
+              [src]="getProductImage(product)" 
+              [alt]="product.name"
+              class="product-image"
+              loading="lazy"
+              (error)="onImageError($event)"
+            />
+            <div class="product-sku-badge">
+              {{ product.sku }}
+            </div>
+          </div>
+
+          <!-- Product Info -->
+          <div class="product-info">
+            <h3 class="product-name">{{ product.name }}</h3>
+            <p class="product-description">{{ product.description }}</p>
+            
+            <!-- Category and Price -->
+            <div class="product-details">
+              <div class="category-container">
+                <span class="category-badge">{{
+                  product.categoryName
+                }}</span>
               </div>
-            </td>
-            <td class="product-category">
-              <span class="category-badge">{{
-                getCategoryName(product.categoryName)
-              }}</span>
-            </td>
-            <td class="product-price">
-              <span class="price"
-                >{{ product.price | number : "1.2-2" }}
-                {{ product.currency }}</span
-              >
-            </td>
-            <td class="product-status">
+              
+              <div class="price-container">
+                <span class="product-price">{{ product.price | number : "1.2-2" }} {{ product.currency }}</span>
+              </div>
+            </div>
+
+            <!-- Status and Actions -->
+            <div class="product-footer">
               <button
                 class="status-toggle"
                 [class.active]="product.isActive"
@@ -92,9 +95,8 @@
               >
                 {{ product.isActive ? "Activo" : "Inactivo" }}
               </button>
-            </td>
-            <td class="product-actions">
-              <div class="action-buttons">
+              
+              <div class="product-actions">
                 <app-button
                   variant="outline"
                   size="sm"
@@ -110,11 +112,11 @@
                   Eliminar
                 </app-button>
               </div>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
     </div>
 
     <!-- Pagination -->

@@ -1,5 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams, HttpHeaders, HttpContext } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpParams,
+  HttpHeaders,
+  HttpContext,
+} from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 /**
@@ -13,7 +18,13 @@ import { Observable } from 'rxjs';
  */
 export interface RequestOptions {
   useToken?: boolean;
-  params?: { [param: string]: string | number | boolean | readonly (string | number | boolean)[] };
+  params?: {
+    [param: string]:
+      | string
+      | number
+      | boolean
+      | readonly (string | number | boolean)[];
+  };
   customHeaders?: { [header: string]: string };
   responseType?: 'json' | 'blob' | 'arraybuffer' | 'text';
   context?: HttpContext;
@@ -43,12 +54,14 @@ export class HttpService {
     body?: T
   ): HttpHeaders {
     // Si el cuerpo es FormData, no establecer Content-Type para permitir que el navegador lo maneje
-    let headers = body instanceof FormData
-      ? new HttpHeaders()
-      : new HttpHeaders({ 'Content-Type': 'application/json' });
+    let headers =
+      body instanceof FormData
+        ? new HttpHeaders({})
+        : new HttpHeaders({ 'Content-Type': 'application/json' });
 
     // Agregar token de autenticación si está habilitado
-    if (options?.useToken !== false) {  // true por defecto
+    if (options?.useToken !== false) {
+      // true por defecto
       const token = localStorage.getItem('access_token');
       if (token) {
         headers = headers.set('Authorization', `Bearer ${token}`);
@@ -75,12 +88,13 @@ export class HttpService {
    */
   private createParams(params?: RequestOptions['params']): HttpParams {
     let httpParams = new HttpParams();
-    
+
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
-        if (value != null && value !== '') {  // Filtrar valores nulos, undefined o vacíos
+        if (value != null && value !== '') {
+          // Filtrar valores nulos, undefined o vacíos
           if (Array.isArray(value)) {
-            value.forEach(v => {
+            value.forEach((v) => {
               httpParams = httpParams.append(key, v.toString());
             });
           } else {
@@ -89,7 +103,7 @@ export class HttpService {
         }
       });
     }
-    
+
     return httpParams;
   }
 
@@ -105,7 +119,7 @@ export class HttpService {
       headers: this.createHeaders(options),
       params: this.createParams(options?.params),
       responseType: options?.responseType as 'json',
-      context: options?.context
+      context: options?.context,
     });
   }
 
@@ -118,12 +132,16 @@ export class HttpService {
    * @param {RequestOptions} [options] - Opciones de la petición
    * @returns {Observable<T>} Observable con la respuesta del servidor
    */
-  post<T, B = any>(url: string, body: B, options?: RequestOptions): Observable<T> {
+  post<T, B = any>(
+    url: string,
+    body: B,
+    options?: RequestOptions
+  ): Observable<T> {
     return this.httpClient.post<T>(url, body, {
       headers: this.createHeaders(options, body),
       params: this.createParams(options?.params),
       responseType: options?.responseType as 'json',
-      context: options?.context
+      context: options?.context,
     });
   }
 
@@ -136,12 +154,16 @@ export class HttpService {
    * @param {RequestOptions} [options] - Opciones de la petición
    * @returns {Observable<T>} Observable con la respuesta del servidor
    */
-  put<T, B = any>(url: string, body?: B, options?: RequestOptions): Observable<T> {
+  put<T, B = any>(
+    url: string,
+    body?: B,
+    options?: RequestOptions
+  ): Observable<T> {
     return this.httpClient.put<T>(url, body, {
       headers: this.createHeaders(options, body),
       params: this.createParams(options?.params),
       responseType: options?.responseType as 'json',
-      context: options?.context
+      context: options?.context,
     });
   }
 
@@ -157,7 +179,7 @@ export class HttpService {
       headers: this.createHeaders(options),
       params: this.createParams(options?.params),
       responseType: options?.responseType as 'json',
-      context: options?.context
+      context: options?.context,
     });
   }
 
@@ -166,7 +188,7 @@ export class HttpService {
 
     Object.keys(data).forEach((key) => {
       if (data[key] !== undefined && data[key] !== null) {
-        if (data[key] instanceof File) formData.append(key, data[key]);
+        if (data[key] instanceof File) formData.append(key, data[key], data[key].name);
         else formData.append(key, data[key].toString());
       }
     });

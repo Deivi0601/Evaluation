@@ -1,27 +1,29 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { Component, OnInit, OnDestroy, signal, inject, Inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule, DecimalPipe, isPlatformBrowser } from '@angular/common';
 import {
   ReactiveFormsModule,
   FormBuilder,
   FormGroup,
   Validators,
 } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputComponent } from '../../../shared/components/input/input.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
-import { ConfirmationModalComponent } from '../../../shared/components/confirmation-modal/confirmation-modal.component';
 import {
   ImageUploadComponent,
   ImageFile,
 } from '../../../shared/components/image-upload/image-upload.component';
 import { NavbarComponent } from '../shared/navbar/navbar.component';
-import { IGeneric } from '../../../core/architecture/interface/generic.interface';
-import { IProductImage } from '../../../core/products/images/domain/interfaces';
-import { ProductsUseCase } from 'src/app/core/products/domain/use-case';
-import { ProductsImagesUseCase } from '../../../core/products/images/domain/use-case';
-import { CategoriesUseCase } from 'src/app/core/categories/domain/use-case';
-import { ICategory } from 'src/app/core/categories/domain/interfaces';
+import { ConfirmationModalComponent } from '../../../shared/components/confirmation-modal/confirmation-modal.component';
 import { IProduct } from '../../../core/products/domain/interfaces';
+import { ICategory } from '../../../core/categories/domain/interfaces';
+import { ProductsUseCase } from 'src/app/core/products/domain/use-case';
+import { CategoriesUseCase } from 'src/app/core/categories/domain/use-case';
+import { ToastService } from 'src/app/shared/services/toast.service';
+import { IProductImage } from 'src/app/core/products/images/domain/interfaces';
+import { IGeneric } from 'src/app/core/architecture/interface/generic.interface';
 
 @Component({
   selector: 'app-products',
@@ -40,11 +42,12 @@ import { IProduct } from '../../../core/products/domain/interfaces';
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],
 })
-export class ProductsComponent implements OnInit {
-  private readonly productsUseCase = inject(ProductsUseCase);
-  private readonly productsImagesUseCase = inject(ProductsImagesUseCase);
-  private readonly categoriesUseCase = inject(CategoriesUseCase);
-  private readonly fb = inject(FormBuilder);
+export class ProductsComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+  private productsUseCase = inject(ProductsUseCase);
+  private categoriesUseCase = inject(CategoriesUseCase);
+  private toastService = inject(ToastService);
+  private destroy$ = new Subject<void>();
 
   products = signal<IProduct.Product[]>([]);
   categories = signal<ICategory.Category[]>([]);
@@ -60,15 +63,15 @@ export class ProductsComponent implements OnInit {
 
   // Pagination
   currentPage = signal<number>(1);
-  pageSize = signal<number>(10);
-  totalCount = signal<number>(0);
   totalPages = signal<number>(1);
   pages = signal<number[]>([]);
+  pageSize = signal<number>(10);
+  totalCount = signal<number>(0);
 
   createForm: FormGroup;
   editForm: FormGroup;
 
-  constructor() {
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
     this.createForm = this.fb.group({
       sku: ['', [Validators.required, Validators.minLength(3)]],
       name: ['', [Validators.required, Validators.minLength(2)]],
@@ -110,11 +113,14 @@ export class ProductsComponent implements OnInit {
           this.totalCount.set(response.data.totalCount);
           this.totalPages.set(response.data.totalPages);
           this.updatePagination();
+        } else {
+          this.toastService.apiError('carga de productos', response.message || 'Error desconocido');
         }
         this.isLoading.set(false);
       },
       error: (error) => {
         console.error('Error loading products:', error);
+        this.toastService.apiError('carga de productos', error?.message || 'No se pudo conectar con el servidor');
         this.isLoading.set(false);
       },
     });
@@ -130,10 +136,13 @@ export class ProductsComponent implements OnInit {
       next: (response) => {
         if (response.isSuccess && response.data) {
           this.categories.set(response.data.items.filter((c) => c.isActive));
+        } else {
+          this.toastService.apiError('carga de categorías', response.message || 'Error desconocido');
         }
       },
       error: (error) => {
         console.error('Error loading categories:', error);
+        this.toastService.apiError('carga de categorías', error?.message || 'No se pudo conectar con el servidor');
       },
     });
   }
@@ -160,31 +169,33 @@ export class ProductsComponent implements OnInit {
     if (this.createForm.valid && this.selectedImages().length > 0) {
       this.isLoading.set(true);
       // Get the selected image
-      const selectedImage =
-        this.selectedImages().length > 0 ? this.selectedImages()[0] : null;
+      const selectedImage = this.selectedImages()[0];
 
       const productData: IProduct.CreateRequest = {
         sku: this.createForm.value.sku,
         name: this.createForm.value.name,
         description: this.createForm.value.description,
-        price: this.createForm.value.price,
+        price: Number(this.createForm.value.price), // Conversión explícita
         currency: this.createForm.value.currency,
-        categoryId: this.createForm.value.categoryId,
-        image: selectedImage ? selectedImage.preview : '',
+        categoryId: Number(this.createForm.value.categoryId), // Conversión explícita
+        image: selectedImage.file, // Acceso seguro al archivo
       };
 
       this.productsUseCase.create(productData).subscribe({
         next: (response) => {
           if (response.isSuccess) {
             this.showCreateModal.set(false);
-            this.createForm.reset();
-            this.selectedImages.set([]);
+            this.resetCreateForm();
             this.loadProducts();
+            this.toastService.apiSuccess('Creación de producto', 'producto');
+          } else {
+            this.toastService.apiError('creación de producto', response.message || 'Error desconocido');
           }
           this.isLoading.set(false);
         },
         error: (error) => {
           console.error('Error creating product:', error);
+          this.toastService.apiError( 'creación de producto', error?.message || 'No se pudo conectar con el servidor');
           this.isLoading.set(false);
         },
       });
@@ -210,10 +221,10 @@ export class ProductsComponent implements OnInit {
     this.editingProduct.set(product);
     this.editForm.patchValue({
       name: product.name,
-      description: '', // Will need to get from product details
+      description: product.description,
       price: product.price,
       currency: product.currency,
-      categoryId: null, // Will need to get category ID from categoryName
+      categoryId: this.getCategoryIdByName(product.categoryName),
       isActive: product.isActive ?? true,
     });
     this.showEditModal.set(true);
@@ -237,27 +248,50 @@ export class ProductsComponent implements OnInit {
         next: (response) => {
           if (response.isSuccess) {
             this.showEditModal.set(false);
-            this.editForm.reset();
-            this.editingProduct.set(null);
-            this.selectedImages.set([]);
+            this.resetEditForm();
             this.loadProducts();
+            this.toastService.apiSuccess('Actualización de producto', 'producto');
+          } else {
+            this.toastService.apiError('actualización de producto', response.message || 'Error desconocido');
           }
           this.isLoading.set(false);
         },
         error: (error) => {
           console.error('Error updating product:', error);
+          this.toastService.apiError('actualización de producto', error?.message || 'No se pudo conectar con el servidor');
           this.isLoading.set(false);
         },
       });
     }
   }
 
+  resetCreateForm(): void {
+    this.createForm.reset();
+    this.selectedImages.set([]);
+    // Set default values
+    this.createForm.patchValue({
+      currency: 'USD',
+      categoryId: this.categories().length > 0 ? this.categories()[0].id : null,
+      isActive: true
+    });
+  }
+
+  resetEditForm(): void {
+    this.editForm.reset();
+    this.selectedImages.set([]);
+    this.editingProduct.set(null);
+    // Set default values
+    this.editForm.patchValue({
+      currency: 'USD',
+      categoryId: this.categories().length > 0 ? this.categories()[0].id : null,
+      isActive: true
+    });
+  }
+
   cancelEdit(): void {
     this.isLoading.set(false);
     this.showEditModal.set(false);
-    this.editForm.reset();
-    this.editingProduct.set(null);
-    this.selectedImages.set([]);
+    this.resetEditForm();
   }
 
   deleteProduct(product: IProduct.Product): void {
@@ -275,11 +309,15 @@ export class ProductsComponent implements OnInit {
             this.showDeleteModal.set(false);
             this.deletingProduct.set(null);
             this.loadProducts();
+            this.toastService.apiSuccess('Eliminación de producto', 'producto');
+          } else {
+            this.toastService.apiError('eliminación de producto', response.message || 'Error desconocido');
           }
           this.isLoading.set(false);
         },
         error: (error) => {
           console.error('Error deleting product:', error);
+          this.toastService.apiError('eliminación de producto', error?.message || 'No se pudo conectar con el servidor');
           this.isLoading.set(false);
         },
       });
@@ -309,6 +347,7 @@ export class ProductsComponent implements OnInit {
   }
 
   onImagesSelected(images: ImageFile[]): void {
+    console.log(images);
     this.selectedImages.set(images);
 
     // Update form control with the image data
@@ -375,66 +414,46 @@ export class ProductsComponent implements OnInit {
     this.pages.set(pagesArray);
   }
 
-  getCategoryName(categoryName: string): string {
-    return categoryName || 'Sin categoría';
+  getActiveProducts(): number {
+    return this.products().filter((p) => p.isActive).length;
+  }
+
+  getCategoryName(categoryId: number): string {
+    const category = this.categories().find(c => c.id === categoryId);
+    return category ? category.name : 'Sin categoría';
+  }
+
+  getCategoryIdByName(categoryName: string): number {
+    const category = this.categories().find(c => c.name === categoryName);
+    return category ? category.id : 1; // Default to first category if not found
   }
 
   toggleProductStatus(product: IProduct.Product): void {
-    const updateData: IProduct.UpdateRequest = {
+    const categoryId = this.getCategoryIdByName(product.categoryName);
+    const updatedProduct: IProduct.UpdateRequest = {
       id: product.id.toString(),
       name: product.name,
-      description: '', // Will need to get from product details
+      description: product.description,
       price: product.price,
       currency: product.currency,
-      categoryId: this.getCategoryIdByName(product.categoryName),
-      isActive: !product.isActive,
+      categoryId: categoryId,
+      isActive: !product.isActive
     };
 
-    this.productsUseCase.update(product.id, updateData).subscribe({
+    this.productsUseCase.update(product.id, updatedProduct).subscribe({
       next: (response) => {
         if (response.isSuccess) {
           this.loadProducts();
+          this.toastService.apiSuccess('Actualización de producto', 'producto');
+        } else {
+          this.toastService.apiError('actualización de producto', response.message || 'Error desconocido');
         }
       },
       error: (error) => {
-        console.error('Error toggling product status:', error);
-      },
+        console.error('Error updating product status:', error);
+        this.toastService.apiError('actualización de producto', 'No se pudo conectar con el servidor');
+      }
     });
-  }
-
-  private getCategoryIdByName(categoryName: string): number {
-    const category = this.categories().find((c) => c.name === categoryName);
-    return category ? category.id : 0;
-  }
-
-  getProductById(id: number): void {
-    this.productsUseCase.getById(id).subscribe({
-      next: (response) => {
-        if (response.isSuccess && response.data) {
-          console.log('Product details:', response.data);
-        }
-      },
-      error: (error) => {
-        console.error('Error getting product by ID:', error);
-      },
-    });
-  }
-
-  getProductsByCategory(categoryId: number): void {
-    this.productsUseCase.getByCategory(categoryId).subscribe({
-      next: (response) => {
-        if (response.isSuccess && response.data) {
-          console.log('Products by category:', response.data);
-        }
-      },
-      error: (error) => {
-        console.error('Error getting products by category:', error);
-      },
-    });
-  }
-
-  getActiveProducts(): number {
-    return this.products().filter((p) => p.isActive).length;
   }
 
   getDeleteMessage(): string {
@@ -442,5 +461,20 @@ export class ProductsComponent implements OnInit {
     return product
       ? `¿Estás seguro de que deseas eliminar el producto "${product.name}"? Esta acción no se puede deshacer.`
       : '';
+  }
+
+  getProductImage(product: IProduct.Product): string {
+    // Return default image since API doesn't provide product images
+    return '/assets/images/no-image.png';
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = '/assets/images/no-image.png';
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
